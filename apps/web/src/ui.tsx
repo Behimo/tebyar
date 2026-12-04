@@ -15,7 +15,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { api, assetUrl, when } from './api'
 import { useImpression, type ImpressionSource } from './impressions'
 import type { AudienceGroup, Post, UserCard } from './types'
@@ -403,6 +403,8 @@ export function Sheet({
   children: ReactNode
   front?: boolean
 }) {
+  const dragControls = useDragControls()
+
   return createPortal(
     <AnimatePresence>
       {open && (
@@ -419,16 +421,24 @@ export function Sheet({
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 36, mass: 0.9 }}
             drag="y"
-            dragConstraints={{ top: 0, bottom: 260 }}
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 280 }}
             dragElastic={{ top: 0, bottom: 0.35 }}
             onDragEnd={(_, info) => {
-              if (info.offset.y > 90 || info.velocity.y > 450) onClose()
+              if (info.offset.y > 85 || info.velocity.y > 420) onClose()
             }}
             onClick={(event) => event.stopPropagation()}
           >
-            <span className="sheet-handle" aria-hidden="true" />
+            <div
+              className="sheet-handle-zone"
+              onPointerDown={(event) => dragControls.start(event)}
+              aria-hidden="true"
+            >
+              <span className="sheet-handle" />
+            </div>
             {children}
           </motion.div>
         </motion.div>
@@ -474,15 +484,16 @@ export function MediaCarousel({ post, className = '' }: { post: Post; className?
   const onTouchStart = (event: TouchEvent) => { touchStart.current = event.touches[0]?.clientX ?? null }
   const onTouchEnd = (event: TouchEvent) => {
     if (touchStart.current == null) return
-    const delta = event.changedTouches[0]?.clientX - touchStart.current
+    const delta = (event.changedTouches[0]?.clientX ?? touchStart.current) - touchStart.current
+    touchStart.current = null
     if (Math.abs(delta) < 40) return
     if (delta < 0) setIndex((i) => Math.min(i + 1, slides.length - 1))
     else setIndex((i) => Math.max(i - 1, 0))
-    touchStart.current = null
   }
+  const onTouchCancel = () => { touchStart.current = null }
 
   return (
-    <div className={`media-carousel ${className}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className={`media-carousel ${className}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onTouchCancel={onTouchCancel}>
       {activeSlide.kind === 'video'
         ? <video key={`${activeSlide.url}-${activeIndex}`} className="media-natural" src={assetUrl(activeSlide.url)} controls playsInline preload="metadata" />
         : <img key={`${activeSlide.url}-${activeIndex}`} className="media-natural" src={assetUrl(activeSlide.url, 720)} alt="" decoding="async" />}

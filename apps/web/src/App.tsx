@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { useAuth } from './auth'
+import { LiquidGlassDefs, LiquidGlassSurface } from './glass'
 import { UpgradeSheet } from './pro'
 import { Sheet, Skel } from './ui'
 import { Icon } from './icons'
@@ -60,25 +61,35 @@ function Shell() {
     ? ['/', '/communities', '/jobs', '/profile']
     : ['/', '/communities', '/explore', '/profile']
   const showTabs = user?.account_status === 'verified' && user.role !== 'employer' && mainPaths.includes(location.pathname)
-  const offset = navType === 'POP' ? 14 : -14
+  const isMainTab = mainPaths.includes(location.pathname)
+  const offset = navType === 'POP' ? 16 : -16
   const askOnly = permissions != null && permissions.ask && !permissions.post && !permissions.case && !permissions.poll && !permissions.discussion
 
   return (
     <div className="app-root">
+      <LiquidGlassDefs />
       <div className="app-column">
         <motion.div
           key={location.pathname}
           className="screen is-active"
           data-tabbar={showTabs ? 'on' : 'off'}
-          initial={{ opacity: 0, x: offset }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+          initial={isMainTab ? { opacity: 0, scale: 0.992 } : { opacity: 0, x: offset }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          transition={{ duration: isMainTab ? 0.18 : 0.24, ease: [0.22, 1, 0.36, 1] }}
         >
           <Outlet />
         </motion.div>
 
         {showTabs && (
-          <nav className="tabbar">
+          <LiquidGlassSurface
+            as="nav"
+            className="tabbar"
+            radius={26}
+            bezel={20}
+            scale={22}
+            blur={16}
+            ariaLabel="منوی اصلی"
+          >
             <Tab to="/" icon="home" label="خانه" />
             <Tab to="/communities" icon="users" label="انجمن" />
             <motion.button
@@ -99,7 +110,7 @@ function Shell() {
               ? <Tab to="/jobs" icon="briefcase" label="فرصت‌ها" />
               : <Tab to="/explore" icon="explore" label="اکسپلور" />}
             <Tab to="/profile" icon="user" label="پروفایل" />
-          </nav>
+          </LiquidGlassSurface>
         )}
 
         <Sheet open={sheet} onClose={() => setSheet(false)}>

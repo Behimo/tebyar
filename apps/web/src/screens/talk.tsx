@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { api, when } from '../api'
 import { readCache, writeCache } from '../cache'
 import { useAuth } from '../auth'
@@ -624,12 +624,21 @@ function ProfileLayout({
             <span>{aboutOpen ? 'بستن سوابق' : hasEntries ? 'سوابق علمی و حرفه‌ای' : 'اطلاعات و اعتبارسنجی'}</span>
             <Icon name="chevronDown" />
           </button>
-          {aboutOpen && (
-            <div className="profile-about">
-              <AboutSection user={user} />
-              <p className="profile-disclaimer">نشان آبی فقط تأیید هویت فردی است. اعتبار علمی جدا نمایش داده می‌شود.</p>
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {aboutOpen && (
+              <motion.div
+                className="profile-about"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                style={{ overflow: 'hidden' }}
+              >
+                <AboutSection user={user} />
+                <p className="profile-disclaimer">نشان آبی فقط تأیید هویت فردی است. اعتبار علمی جدا نمایش داده می‌شود.</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </header>
       {children}

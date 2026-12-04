@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { api, when } from '../api'
 import { useAuth } from '../auth'
+import { LiquidGlassSurface } from '../glass'
 import type { Me, Notice, Post, UserCard, Vacancy } from '../types'
 import { Avatar, Button, ConfirmSheet, Empty, Field, OtpInput, Person, Toggle, Top, VerifiedSeal, errText, latinDigits, useToast } from '../ui'
 import { PostGrid } from '../post-ui'
@@ -64,23 +65,26 @@ export function Login() {
 
   return (
     <div className="screen-body auth-screen">
-      <motion.section
-        className="auth-hero-card"
+      <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
       >
-        <span className="auth-blob auth-blob-1" aria-hidden="true" />
-        <span className="auth-blob auth-blob-2" aria-hidden="true" />
-        <Brand size="lg" />
-        <h1>شبکه حرفه‌ای جامعه پزشکی</h1>
-        <p>فضای اختصاصی پزشکان، دستیاران و دانشجویان پزشکی برای تبادل تجربه و همفکری علمی.</p>
-        <div className="auth-pillars">
-          <div className="auth-pillar"><Icon name="shield" /><span>احراز نظام پزشکی</span></div>
-          <div className="auth-pillar"><Icon name="book" /><span>کیس‌های ناشناس</span></div>
-          <div className="auth-pillar"><Icon name="briefcase" /><span>فرصت‌های همکاری</span></div>
-        </div>
-      </motion.section>
+        <LiquidGlassSurface as="section" className="auth-hero-card" radius={26} bezel={22} scale={22} blur={16} chromatic>
+          <span className="auth-blob auth-blob-1" aria-hidden="true" />
+          <span className="auth-blob auth-blob-2" aria-hidden="true" />
+          <div className="auth-hero-card__inner">
+            <Brand size="lg" />
+            <h1>شبکه حرفه‌ای جامعه پزشکی</h1>
+            <p>فضای اختصاصی پزشکان، دستیاران و دانشجویان پزشکی برای تبادل تجربه و همفکری علمی.</p>
+            <div className="auth-pillars">
+              <div className="auth-pillar"><Icon name="shield" /><span>احراز نظام پزشکی</span></div>
+              <div className="auth-pillar"><Icon name="book" /><span>کیس‌های ناشناس</span></div>
+              <div className="auth-pillar"><Icon name="briefcase" /><span>فرصت‌های همکاری</span></div>
+            </div>
+          </div>
+        </LiquidGlassSurface>
+      </motion.div>
 
       <motion.form
         className="auth-card"
@@ -781,7 +785,8 @@ export function Settings() {
         </Link>
 
         {(user.permissions?.subscribe ?? true) && (
-        <section className="settings-pro-card">
+        <LiquidGlassSurface as="section" className="settings-pro-card" radius={22} bezel={18} scale={16} blur={14}>
+          <div className="settings-pro-card__inner">
             <div className="settings-pro-head">
               <div className="settings-pro-title">
                 <Icon name="crown" filled />
@@ -829,7 +834,8 @@ export function Settings() {
                 )}
               </>
             )}
-          </section>
+          </div>
+        </LiquidGlassSurface>
         )}
 
         {(user.permissions?.insights ?? true) && (

@@ -11,6 +11,19 @@ import './tebyar.css'
 const savedTheme = localStorage.getItem('tebyar_theme')
 document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light'
 
+window.addEventListener('pointerdown', () => {
+  delete document.documentElement.dataset.kb
+}, { passive: true })
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab' || event.key === 'ArrowUp' || event.key === 'ArrowDown' || event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    const tag = (event.target as HTMLElement | null)?.tagName
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      document.documentElement.dataset.kb = '1'
+    }
+  }
+}, { passive: true })
+
 if (Capacitor.isNativePlatform()) {
   void import('@capacitor/push-notifications').then(async ({ PushNotifications }) => {
     const permission = await PushNotifications.requestPermissions()

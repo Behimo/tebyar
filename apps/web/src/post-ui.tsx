@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { api, when } from './api'
 import { useAuth } from './auth'
 import { useImpression, type ImpressionSource } from './impressions'
@@ -93,6 +93,7 @@ export function CommentSheet({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
+  const dragControls = useDragControls()
 
   useEffect(() => {
     if (!open || !postId) return
@@ -135,10 +136,24 @@ export function CommentSheet({
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 36, mass: 0.9 }}
+            drag="y"
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 280 }}
+            dragElastic={{ top: 0, bottom: 0.35 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 85 || info.velocity.y > 420) onClose()
+            }}
             onClick={(event) => event.stopPropagation()}
           >
-            <span className="comment-sheet-handle" aria-hidden="true" />
+            <div
+              className="comment-sheet-handle-zone"
+              onPointerDown={(event) => dragControls.start(event)}
+              aria-hidden="true"
+            >
+              <span className="comment-sheet-handle" />
+            </div>
             <header className="comment-sheet-head">
               <div className="comment-sheet-title">
                 <h2>نظرات</h2>
