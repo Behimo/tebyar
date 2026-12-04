@@ -77,7 +77,7 @@ class MediaStore
             [$defaultWidth, $defaultHeight] = self::limitsForFolder(self::folderOf($path));
             $maxWidth = max(64, min($width ?? $defaultWidth, $defaultWidth));
             $maxHeight = max($maxWidth, (int) ceil($defaultHeight * ($maxWidth / $defaultWidth)));
-            $target = '.media-cache/'.$maxWidth.'/'.sha1($path).'.webp';
+            $target = '.media-cache/'.($width ?? 'full').'/'.$path.'.webp';
 
             if ($disk->exists($target) && $disk->size($target) > 0 && $disk->lastModified($target) >= $disk->lastModified($path)) {
                 return $target;
@@ -91,6 +91,12 @@ class MediaStore
 
             $barelySmaller = strlen($result['binary']) >= (int) (strlen($original) * 0.95);
             if (! $result['resized'] && $barelySmaller) {
+                // تصویر اصلی خودش بهینه است؛ یک نسخه در مسیر کش می‌گذاریم تا Nginx
+                // درخواست‌های بعدی را بدون عبور از PHP سرو کند.
+                if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'webp') {
+                    self::storeOriginalCopy($path, $target);
+                }
+
                 return null;
             }
 
@@ -99,6 +105,30 @@ class MediaStore
             return $target;
         } catch (\Throwable) {
             return null;
+        }
+    }
+
+    /**
+     * کپی (یا hard link) فایل اصلی در مسیر کش؛ در صورت شکست بی‌صدا رد می‌شود
+     * و درخواست‌های بعدی مثل قبل از PHP عبور می‌کنند.
+     */
+    private static function storeOriginalCopy(string $path, string $target): void
+    {
+        try {
+            $disk = Storage::disk('public');
+            $source = $disk->path($path);
+            $destination = $disk->path($target);
+
+            if (! is_dir(dirname($destination))) {
+                mkdir(dirname($destination), 0755, true);
+            }
+
+            if (@link($source, $destination)) {
+                return;
+            }
+
+            @copy($source, $destination);
+        } catch (\Throwable) {
         }
     }
 

@@ -17,9 +17,14 @@ RUN if command -v npm >/dev/null 2>&1; then \
     fi
 
 RUN echo "clear_env = no" >> /usr/local/etc/php-fpm.d/www.conf \
+    && printf '[www]\nlisten = 127.0.0.1:9000\n' > /usr/local/etc/php-fpm.d/zz-tebyar.conf \
     && printf 'upload_max_filesize=16M\npost_max_size=20M\nmemory_limit=256M\n' > /usr/local/etc/php/conf.d/tebyar-uploads.ini \
-    && printf 'client_max_body_size 20m;\n' > /etc/nginx/conf.d/tebyar-uploads.conf \
     && chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
+
+COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
+RUN nginx -t
+
+ENV MEDIA_X_ACCEL=true
 
 COPY docker/entrypoint.sh /usr/local/bin/tebyar-entrypoint.sh
 RUN chmod +x /usr/local/bin/tebyar-entrypoint.sh

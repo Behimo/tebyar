@@ -9,10 +9,11 @@ use App\Models\VacancyApplication;
 use App\Services\Alerts;
 use App\Support\Membership;
 use App\Support\Present;
+use App\Support\ProtectedFile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class JobController extends Controller
@@ -171,13 +172,13 @@ class JobController extends Controller
         return response()->json(['data' => ['id' => $application->id, 'status' => $application->status]]);
     }
 
-    public function resume(Request $request, VacancyApplication $application): StreamedResponse
+    public function resume(Request $request, VacancyApplication $application): StreamedResponse|Response
     {
         $user = $request->user();
         $owns = $application->vacancy->organization->owner_id === $user->id;
         abort_unless($owns || $application->user_id === $user->id, 403);
         abort_unless($application->resume_path, 404);
 
-        return Storage::disk('local')->download($application->resume_path);
+        return ProtectedFile::download('local', $application->resume_path);
     }
 }

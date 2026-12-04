@@ -12,10 +12,11 @@ use App\Models\User;
 use App\Services\Alerts;
 use App\Support\Membership;
 use App\Support\Present;
+use App\Support\ProtectedFile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MessageController extends Controller
@@ -268,13 +269,13 @@ class MessageController extends Controller
         return response()->json(['data' => $payload], 201);
     }
 
-    public function attachment(Request $request, Message $message): StreamedResponse
+    public function attachment(Request $request, Message $message): StreamedResponse|Response
     {
         $conversation = $message->conversation;
         $this->guard($conversation, $request->user());
         abort_unless($message->attachment_path, 404);
 
-        return Storage::disk('local')->download($message->attachment_path, $message->attachment_name);
+        return ProtectedFile::download('local', $message->attachment_path, $message->attachment_name);
     }
 
     private function guard(Conversation $conversation, User $user): void

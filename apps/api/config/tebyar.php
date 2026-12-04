@@ -3,6 +3,8 @@
 return [
     /** آدرس پایه برای /storage — روی سرور واقعی همان دامنهٔ API را بگذارید؛ در غیر این صورت از همان host درخواست استفاده می‌شود. */
     'asset_url' => env('ASSET_URL'),
+    /** در پروداکشن (Nginx) بدنهٔ فایل‌ها با X-Accel-Redirect سرو می‌شود؛ در محیط محلی خاموش است. */
+    'x_accel' => (bool) env('MEDIA_X_ACCEL', false),
     'sms' => env('SMS_DRIVER', 'log'),
     'kavenegar_key' => env('KAVENEGAR_API_KEY'),
     'kavenegar_sender' => env('KAVENEGAR_SENDER', '10004346'),

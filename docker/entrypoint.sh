@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-mkdir -p storage/app/public storage/app/private storage/app/identity storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+mkdir -p storage/app/public/.media-cache storage/app/private storage/app/identity storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
 php artisan storage:link || true
 

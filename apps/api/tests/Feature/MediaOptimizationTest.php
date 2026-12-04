@@ -54,5 +54,7 @@ class MediaOptimizationTest extends TestCase
 
         $cached = Storage::disk('public')->allFiles('.media-cache/240');
         $this->assertCount(1, $cached);
+        // نام کش باید بر اساس مسیر اصلی باشد تا Nginx بتواند بدون PHP پیدایش کند.
+        Storage::disk('public')->assertExists('.media-cache/240/posts/1/legacy.jpg.webp');
     }
 }
