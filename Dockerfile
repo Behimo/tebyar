@@ -21,6 +21,9 @@ RUN echo "clear_env = no" >> /usr/local/etc/php-fpm.d/www.conf \
     && printf 'client_max_body_size 20m;\n' > /etc/nginx/conf.d/tebyar-uploads.conf \
     && chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
 
+COPY docker/entrypoint.sh /usr/local/bin/tebyar-entrypoint.sh
+RUN chmod +x /usr/local/bin/tebyar-entrypoint.sh
+
 EXPOSE 80
 
-CMD ["sh", "-c", "mkdir -p storage/app/public storage/app/private storage/app/identity storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; chown -R www-data:www-data storage bootstrap/cache; php artisan storage:link || true; for i in 1 2 3 4 5; do php artisan migrate --force --no-interaction && break; sleep 5; done; php-fpm -D && exec nginx -g 'daemon off;'"]
+CMD ["/usr/local/bin/tebyar-entrypoint.sh"]

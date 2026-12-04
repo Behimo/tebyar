@@ -47,7 +47,9 @@ export function api<T>(path: string, init: RequestInit = {}): Promise<T> {
         const fallback =
           response.status === 502 || response.status === 503
             ? 'سرور API روشن نیست. در ترمینال: cd apps\\api سپس php artisan serve --host=0.0.0.0 --port=8000'
-            : 'خطایی رخ داد.'
+            : response.status === 429
+              ? 'تعداد درخواست‌ها زیاد است؛ کمی صبر کنید و دوباره تلاش کنید.'
+              : 'خطایی رخ داد.'
         const message = details || data?.message || fallback
         if (response.status === 402) {
           window.dispatchEvent(new CustomEvent('tebyar:upgrade', { detail: { message, quota: data?.quota } }))

@@ -63,6 +63,33 @@ npm run dev
 
 احراز نظام پزشکی دستی است و در صف ادمین انجام می‌شود.
 
+## Redis (کش، سشن و صف)
+
+MySQL تنها دیتابیس دائمی است. Redis فقط برای cache، session و queue استفاده می‌شود. در محیط محلی پیش‌فرض همان driverهای `database` است و نیازی به Redis نیست. اگر Redis را محلی فعال کنید، برای پردازش Jobها (پوش FCM) worker هم لازم است:
+
+```bash
+php artisan queue:work
+```
+
+در پروداکشن (رانفلر) این متغیرها را در پنل بگذارید:
+
+```
+CACHE_STORE=redis
+SESSION_DRIVER=redis
+QUEUE_CONNECTION=redis
+REDIS_CLIENT=phpredis   # اگر افزونه redis در ایمیج نیست: predis
+REDIS_HOST / REDIS_PORT / REDIS_PASSWORD از پنل Redis رانفلر
+REDIS_DB=0
+REDIS_CACHE_DB=1
+LOG_LEVEL=warning
+```
+
+نکته‌ها:
+- کش روی دیتابیس ۱ و صف/سشن روی دیتابیس ۰ است تا `php artisan cache:clear` صف را پاک نکند.
+- سیاست حافظهٔ Redis را `volatile-lru` یا `noeviction` بگذارید (نه `allkeys-lru`) تا Jobها حذف نشوند.
+- در کانتینر پروداکشن، worker خودکار اجرا می‌شود ولی فقط وقتی `QUEUE_CONNECTION=redis` باشد.
+- برگشت به حالت قبل: همین سه متغیر را به `database` برگردانید؛ جدول‌های MySQL حذف نشده‌اند.
+
 ## اندروید
 
 ```bash

@@ -316,6 +316,12 @@ class ExploreRanker
     /** @return array<int, string> */
     private function trendingTags(): array
     {
+        return Cache::remember('explore:trending-tags', now()->addMinutes(10), fn (): array => $this->computeTrendingTags());
+    }
+
+    /** @return array<int, string> */
+    private function computeTrendingTags(): array
+    {
         $tags = DB::table('hashtags')
             ->join('hashtag_post', 'hashtags.id', '=', 'hashtag_post.hashtag_id')
             ->join('posts', 'posts.id', '=', 'hashtag_post.post_id')

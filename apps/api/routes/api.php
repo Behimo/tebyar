@@ -17,14 +17,14 @@ Route::prefix('v1')->group(function () {
     Route::post('auth/otp', [AuthController::class, 'requestOtp'])->middleware('throttle:otp');
     Route::post('auth/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:otp');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:api-user'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me/sessions', [AuthController::class, 'sessions']);
         Route::delete('me/sessions/{tokenId}', [AuthController::class, 'revokeSession']);
         Route::get('me', [ProfileController::class, 'me']);
         Route::get('me/verification', [ProfileController::class, 'verification']);
         Route::post('me/onboarding', [ProfileController::class, 'onboarding']);
-        Route::post('support-tickets', [InboxController::class, 'storeTicket']);
+        Route::post('support-tickets', [InboxController::class, 'storeTicket'])->middleware('throttle:writes');
         Route::get('support-tickets', [InboxController::class, 'tickets']);
         Route::post('devices', [InboxController::class, 'storeDevice']);
 
@@ -37,8 +37,8 @@ Route::prefix('v1')->group(function () {
             Route::get('posts/{post}', [SocialController::class, 'show']);
             Route::post('posts/{post}/reactions', [SocialController::class, 'react']);
             Route::delete('posts/{post}/reactions', [SocialController::class, 'unreact']);
-            Route::post('posts/{post}/comments', [SocialController::class, 'comment']);
-            Route::post('posts/{post}/repost', [SocialController::class, 'repost']);
+            Route::post('posts/{post}/comments', [SocialController::class, 'comment'])->middleware('throttle:writes');
+            Route::post('posts/{post}/repost', [SocialController::class, 'repost'])->middleware('throttle:writes');
             Route::post('posts/{post}/bookmark', [SocialController::class, 'bookmark']);
             Route::delete('posts/{post}/bookmark', [SocialController::class, 'unbookmark']);
             Route::get('bookmarks', [SocialController::class, 'bookmarks']);
@@ -49,9 +49,9 @@ Route::prefix('v1')->group(function () {
             Route::get('communities/{slug}', [CommunityController::class, 'show']);
             Route::post('communities/{slug}/follow', [CommunityController::class, 'follow']);
             Route::delete('communities/{slug}/follow', [CommunityController::class, 'unfollow']);
-            Route::post('communities/{slug}/topics', [CommunityController::class, 'storeTopic']);
+            Route::post('communities/{slug}/topics', [CommunityController::class, 'storeTopic'])->middleware('throttle:writes');
             Route::get('topics/{topic}', [CommunityController::class, 'showTopic']);
-            Route::post('topics/{topic}/replies', [CommunityController::class, 'reply']);
+            Route::post('topics/{topic}/replies', [CommunityController::class, 'reply'])->middleware('throttle:writes');
             Route::post('topics/{topic}/vote', [CommunityController::class, 'vote']);
 
             Route::get('doctors/{slug}', [ProfileController::class, 'show']);
@@ -63,7 +63,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('notifications', [InboxController::class, 'notifications']);
             Route::post('notifications/read', [InboxController::class, 'readNotifications']);
-            Route::post('reports', [InboxController::class, 'report']);
+            Route::post('reports', [InboxController::class, 'report'])->middleware('throttle:writes');
             Route::get('blocks', [InboxController::class, 'blocks']);
             Route::post('blocks', [InboxController::class, 'block']);
             Route::delete('blocks/{user}', [InboxController::class, 'unblock']);
@@ -75,10 +75,10 @@ Route::prefix('v1')->group(function () {
                 Route::post('me/entries', [ProfileController::class, 'storeEntry']);
                 Route::delete('me/entries/{entry}', [ProfileController::class, 'destroyEntry']);
 
-                Route::post('posts', [SocialController::class, 'store']);
+                Route::post('posts', [SocialController::class, 'store'])->middleware('throttle:writes');
                 Route::patch('posts/{post}', [SocialController::class, 'update']);
                 Route::delete('posts/{post}', [SocialController::class, 'destroy']);
-                Route::post('stories', [SocialController::class, 'storeStory']);
+                Route::post('stories', [SocialController::class, 'storeStory'])->middleware('throttle:writes');
                 Route::delete('stories/{story}', [SocialController::class, 'destroyStory']);
 
                 Route::get('connections', [MessageController::class, 'connections']);
@@ -88,7 +88,7 @@ Route::prefix('v1')->group(function () {
                 Route::post('conversations/{conversation}/members', [MessageController::class, 'addMember']);
                 Route::delete('conversations/{conversation}/members/{user}', [MessageController::class, 'removeMember']);
                 Route::get('conversations/{conversation}/messages', [MessageController::class, 'messages']);
-                Route::post('conversations/{conversation}/messages', [MessageController::class, 'store']);
+                Route::post('conversations/{conversation}/messages', [MessageController::class, 'store'])->middleware('throttle:writes');
                 Route::get('messages/{message}/attachment', [MessageController::class, 'attachment']);
 
                 Route::get('jobs', [JobController::class, 'index']);

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\SendPushNotification;
 use App\Models\DeviceToken;
 use App\Models\User;
 use App\Notifications\UserAlert;
@@ -24,7 +25,12 @@ class Alerts
         }
 
         $user->notify(new UserAlert($type, $title, $body, $href));
-        self::push($user, $title, $body);
+
+        if (DeviceToken::query()->where('user_id', $user->id)->doesntExist()) {
+            return;
+        }
+
+        SendPushNotification::dispatch($user->id, $title, $body)->afterCommit();
     }
 
     public static function push(User $user, string $title, string $body): void
