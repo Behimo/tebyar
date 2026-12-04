@@ -70,7 +70,7 @@ export function Login() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
       >
-        <LiquidGlassSurface as="section" className="auth-hero-card" radius={26} bezel={22} scale={22} blur={16} chromatic>
+        <LiquidGlassSurface as="section" className="auth-hero-card" radius={26} bezel={22} scale={-26} blur={10} chromatic>
           <span className="auth-blob auth-blob-1" aria-hidden="true" />
           <span className="auth-blob auth-blob-2" aria-hidden="true" />
           <div className="auth-hero-card__inner">
@@ -785,7 +785,7 @@ export function Settings() {
         </Link>
 
         {(user.permissions?.subscribe ?? true) && (
-        <LiquidGlassSurface as="section" className="settings-pro-card" radius={22} bezel={18} scale={16} blur={14}>
+        <LiquidGlassSurface as="section" className="settings-pro-card" radius={22} bezel={18} scale={-22} blur={10}>
           <div className="settings-pro-card__inner">
             <div className="settings-pro-head">
               <div className="settings-pro-title">

@@ -110,7 +110,7 @@ function buildSnellDisplacementUri(
       }
 
       const t = clamp(-dist / bz, 0, 1)
-      const sIdx = clamp(Math.floor((1 - t) * (mags.length - 1)), 0, mags.length - 1)
+      const sIdx = clamp(Math.floor(t * (mags.length - 1)), 0, mags.length - 1)
       const mag = mags[sIdx]
 
       const gx = roundedRectSdf(x + eps, y, w, h, r) - roundedRectSdf(x - eps, y, w, h, r)
@@ -172,7 +172,7 @@ export function LiquidGlassDefs() {
       <defs>
         <filter id="tebyar-lg-circle" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
           <feImage result="dispMap" x={0} y={0} width={44} height={44} preserveAspectRatio="none" href={circleMap} />
-          <feDisplacementMap in="SourceGraphic" in2="dispMap" scale={13} xChannelSelector="R" yChannelSelector="G" />
+          <feDisplacementMap in="SourceGraphic" in2="dispMap" scale={-16} xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </defs>
     </svg>
@@ -185,8 +185,8 @@ export function LiquidGlassSurface({
   style,
   radius = 24,
   bezel = 18,
-  scale = 20,
-  blur = 16,
+  scale = -22,
+  blur = 8,
   chromatic = false,
   ariaLabel,
   children,

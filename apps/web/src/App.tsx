@@ -86,7 +86,7 @@ function Shell() {
             className="tabbar"
             radius={26}
             bezel={20}
-            scale={22}
+            scale={-24}
             blur={16}
             ariaLabel="منوی اصلی"
           >
