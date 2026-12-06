@@ -16,6 +16,7 @@ import {
   Button,
   Empty,
   Field,
+  GlassSelect,
   ListSkel,
   MentionBox,
   Person,
@@ -1295,9 +1296,13 @@ function TopicForm({ kind, title }: { kind: TopicKind; title: string }) {
 
         <div className="card stack">
           <Field label="انجمن تخصصی" htmlFor="topic-community">
-            <select id="topic-community" className="select" value={slug} onChange={(event) => setSlug(event.target.value)}>
-              {communities.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-            </select>
+            <GlassSelect
+              id="topic-community"
+              value={slug}
+              onChange={setSlug}
+              placeholder="انتخاب انجمن..."
+              options={communities.map((item) => ({ value: item.slug, label: item.name }))}
+            />
           </Field>
 
           <Field label="عنوان" htmlFor="topic-title">

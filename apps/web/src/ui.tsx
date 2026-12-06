@@ -125,6 +125,152 @@ export function Button({
   )
 }
 
+export function GlassSelect({
+  id,
+  name,
+  value,
+  defaultValue,
+  options,
+  onChange,
+  placeholder = 'انتخاب کنید',
+  ariaLabel,
+  className = '',
+}: {
+  id?: string
+  name?: string
+  value?: string
+  defaultValue?: string
+  options: { value: string; label: string }[]
+  onChange?: (next: string) => void
+  placeholder?: string
+  ariaLabel?: string
+  className?: string
+}) {
+  const [internal, setInternal] = useState(defaultValue ?? options[0]?.value ?? '')
+  const current = value !== undefined ? value : internal
+  const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [box, setBox] = useState<{ top: number; left: number; width: number; openUp: boolean }>({
+    top: 0,
+    left: 0,
+    width: 240,
+    openUp: false,
+  })
+
+  const activeOpt = options.find((opt) => opt.value === current) ?? options[0]
+
+  const openMenu = () => {
+    const el = triggerRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const estimatedH = Math.min(268, options.length * 46 + 16)
+    const spaceBelow = window.innerHeight - rect.bottom - 16
+    const openUp = spaceBelow < estimatedH && rect.top > estimatedH
+    setBox({
+      top: openUp ? rect.top - 8 : rect.bottom + 8,
+      left: rect.left,
+      width: rect.width,
+      openUp,
+    })
+    setOpen(true)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    const onScrollOrResize = () => setOpen(false)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', onScrollOrResize)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', onScrollOrResize)
+    }
+  }, [open])
+
+  const pick = (next: string) => {
+    if (value === undefined) setInternal(next)
+    onChange?.(next)
+    setOpen(false)
+  }
+
+  return (
+    <div className={`glass-select ${open ? 'is-open' : ''} ${className}`.trim()}>
+      {name && <input type="hidden" name={name} value={current} />}
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        className="glass-select-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        onClick={() => (open ? setOpen(false) : openMenu())}
+      >
+        <span className="glass-select-label">{activeOpt?.label ?? placeholder}</span>
+        <span className="glass-select-chev" aria-hidden="true">
+          <Icon name="chevronDown" />
+        </span>
+      </button>
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              className="glass-select-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              onClick={() => setOpen(false)}
+            >
+              <motion.div
+                className="glass-select-popover"
+                style={{
+                  position: 'fixed',
+                  ...(box.openUp
+                    ? { bottom: window.innerHeight - box.top }
+                    : { top: box.top }),
+                  left: box.left,
+                  width: box.width,
+                  transformOrigin: box.openUp ? 'bottom center' : 'top center',
+                }}
+                initial={{ opacity: 0, scale: 0.92, y: box.openUp ? 8 : -8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: box.openUp ? 6 : -6 }}
+                transition={IOS_SPRING}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <LiquidGlassSurface variant="sheet" className="glass-select-menu" radius={20} bezel={16} scale={-22} blur={22} role="listbox">
+                  <div className="glass-select-list">
+                    {options.map((opt) => {
+                      const isSelected = opt.value === current
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          className={isSelected ? 'glass-select-opt is-on' : 'glass-select-opt'}
+                          onClick={() => pick(opt.value)}
+                        >
+                          <span>{opt.label}</span>
+                          {isSelected && <Icon name="check" />}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </LiquidGlassSurface>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+    </div>
+  )
+}
+
 export function Field({
   label,
   htmlFor,
@@ -618,16 +764,25 @@ export function MentionBox({
 
   return (
     <div className="mention-box">
-      {hits.length > 0 && (
-        <div className="mention-list" role="listbox">
-          {hits.map((person) => (
-            <button key={person.id} type="button" className="mention-hit" onClick={() => pick(person)}>
-              <Avatar user={person} small />
-              <span>{person.name}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      <AnimatePresence>
+        {hits.length > 0 && (
+          <motion.div
+            className="mention-list"
+            role="listbox"
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.96 }}
+            transition={IOS_SPRING}
+          >
+            {hits.map((person) => (
+              <button key={person.id} type="button" className="mention-hit" onClick={() => pick(person)}>
+                <Avatar user={person} small />
+                <span>{person.name}</span>
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
       {multiline
         ? <textarea className={className} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
         : <input ref={inputRef} className={className} value={value} placeholder={placeholder} aria-label={placeholder} autoComplete="off" onChange={(event) => onChange(event.target.value)} />}

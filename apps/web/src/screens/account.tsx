@@ -6,7 +6,7 @@ import { useAuth } from '../auth'
 import { LiquidGlassSurface } from '../glass'
 import { IOS_EASE, IOS_GENTLE_SPRING } from '../motion'
 import type { Me, Notice, Post, UserCard, Vacancy } from '../types'
-import { Avatar, Button, ConfirmSheet, Empty, Field, OtpInput, Person, Toggle, Top, VerifiedSeal, errText, latinDigits, useToast } from '../ui'
+import { Avatar, Button, ConfirmSheet, Empty, Field, GlassSelect, OtpInput, Person, Toggle, Top, VerifiedSeal, errText, latinDigits, useToast } from '../ui'
 import { PostGrid } from '../post-ui'
 import { Brand, Icon } from '../icons'
 
@@ -449,11 +449,16 @@ export function Join() {
                   </Field>
                   <div className="two">
                     <Field label="نوع مرکز" htmlFor="join-org-type">
-                      <select id="join-org-type" className="select" value={orgType} onChange={(e) => setOrgType(e.target.value)}>
-                        <option value="hospital">بیمارستان</option>
-                        <option value="clinic">کلینیک</option>
-                        <option value="teaching">مرکز آموزشی</option>
-                      </select>
+                      <GlassSelect
+                        id="join-org-type"
+                        value={orgType}
+                        onChange={setOrgType}
+                        options={[
+                          { value: 'hospital', label: 'بیمارستان' },
+                          { value: 'clinic', label: 'کلینیک' },
+                          { value: 'teaching', label: 'مرکز آموزشی' },
+                        ]}
+                      />
                     </Field>
                     <Field label="شهر" htmlFor="join-city">
                       <input id="join-city" className="input" value={city} onChange={(e) => setCity(e.target.value)} placeholder="تهران" required />
@@ -772,20 +777,22 @@ export function Settings() {
     <>
       <Top title="تنظیمات و فعالیت" back />
       <div className="screen-body pad settings-screen">
-        <Link className="settings-account-card" to="/profile/edit">
-          <Avatar user={user} />
-          <div className="body">
-            <div className="name-row">
-              <b>{user.name}</b>
-              <VerifiedSeal user={user} />
-              {user.is_pro
-                ? <span className="pro-badge"><Icon name="crown" filled /> پرو</span>
-                : <span className="chip">{user.role_label}</span>}
+        <LiquidGlassSurface variant="card" className="settings-account-card-shell" radius={22} bezel={18} scale={-22} blur={14}>
+          <Link className="settings-account-card" to="/profile/edit">
+            <Avatar user={user} />
+            <div className="body">
+              <div className="name-row">
+                <b>{user.name}</b>
+                <VerifiedSeal user={user} />
+                {user.is_pro
+                  ? <span className="pro-badge"><Icon name="crown" filled /> پرو</span>
+                  : <span className="chip">{user.role_label}</span>}
+              </div>
+              <div className="sub">{user.specialty_title || user.headline || 'ویرایش پروفایل و سوابق علمی'}</div>
             </div>
-            <div className="sub">{user.specialty_title || user.headline || 'ویرایش پروفایل و سوابق علمی'}</div>
-          </div>
-          <span className="settings-row-chev"><Icon name="chevronLeft" /></span>
-        </Link>
+            <span className="settings-row-chev"><Icon name="chevronLeft" /></span>
+          </Link>
+        </LiquidGlassSurface>
 
         {(user.permissions?.subscribe ?? true) && (
         <LiquidGlassSurface as="section" variant="vivid" className="settings-pro-card" radius={22} bezel={18} scale={-24} blur={12}>
@@ -881,35 +888,35 @@ export function Settings() {
         <div className="card settings-card">
           <div className="kv kv-stack">
             <span className="k">چه کسی می‌تواند پیام بدهد</span>
-            <select
-              className="select"
+            <GlassSelect
+              ariaLabel="چه کسی می‌تواند پیام بدهد"
               value={privacyDm}
-              onChange={(event) => {
-                const value = event.target.value
+              onChange={(value) => {
                 setPrivacyDm(value)
                 savePrivacy({ privacy_dm: value })
               }}
-            >
-              <option value="everyone">همه اعضای تأییدشده</option>
-              <option value="following">فقط دنبال‌شوندگان</option>
-              <option value="none">هیچ‌کس</option>
-            </select>
+              options={[
+                { value: 'everyone', label: 'همه اعضای تأییدشده' },
+                { value: 'following', label: 'فقط دنبال‌شوندگان' },
+                { value: 'none', label: 'هیچ‌کس' },
+              ]}
+            />
           </div>
           <div className="kv kv-stack">
             <span className="k">چه کسانی بتوانند منشن کنند (@)</span>
-            <select
-              className="select"
+            <GlassSelect
+              ariaLabel="چه کسانی بتوانند منشن کنند"
               value={privacyMentions}
-              onChange={(event) => {
-                const value = event.target.value
+              onChange={(value) => {
                 setPrivacyMentions(value)
                 savePrivacy({ privacy_mentions: value })
               }}
-            >
-              <option value="everyone">همه اعضای تأییدشده</option>
-              <option value="following">فقط دنبال‌شوندگان</option>
-              <option value="none">هیچ‌کس</option>
-            </select>
+              options={[
+                { value: 'everyone', label: 'همه اعضای تأییدشده' },
+                { value: 'following', label: 'فقط دنبال‌شوندگان' },
+                { value: 'none', label: 'هیچ‌کس' },
+              ]}
+            />
           </div>
           <div className="kv">
             <span className="k">نمایش رسید خوانده‌شدن پیام</span>
@@ -1023,25 +1030,35 @@ export function Settings() {
             sub="ثبت و پیگیری تیکت پشتیبانی"
             onClick={() => setSupportOpen((value) => !value)}
           />
-          {supportOpen && (
-            <form className="stack" style={{ padding: '10px 2px', borderBottom: '1px solid var(--line)' }} onSubmit={(event) => {
-              event.preventDefault()
-              const target = event.currentTarget
-              const form = Object.fromEntries(new FormData(target).entries())
-              void api('/support-tickets', { method: 'POST', body: JSON.stringify(form) })
-                .then(() => {
-                  target.reset()
-                  setSupportOpen(false)
-                  loadTickets()
-                  toast.show('درخواست پشتیبانی ثبت شد', 'success')
-                })
-                .catch((reason) => toast.show(errText(reason), 'error'))
-            }}>
-              <input className="input" name="subject" placeholder="موضوع" required />
-              <textarea className="textarea" name="body" placeholder="شرح" required />
-              <Button variant="primary" block type="submit">ارسال تیکت</Button>
-            </form>
-          )}
+          <AnimatePresence initial={false}>
+            {supportOpen && (
+              <motion.form
+                className="stack"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.24, ease: IOS_EASE }}
+                style={{ overflow: 'hidden', padding: '10px 2px', borderBottom: '1px solid var(--line)' }}
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  const target = event.currentTarget
+                  const form = Object.fromEntries(new FormData(target).entries())
+                  void api('/support-tickets', { method: 'POST', body: JSON.stringify(form) })
+                    .then(() => {
+                      target.reset()
+                      setSupportOpen(false)
+                      loadTickets()
+                      toast.show('درخواست پشتیبانی ثبت شد', 'success')
+                    })
+                    .catch((reason) => toast.show(errText(reason), 'error'))
+                }}
+              >
+                <input className="input" name="subject" placeholder="موضوع" required />
+                <textarea className="textarea" name="body" placeholder="شرح" required />
+                <Button variant="primary" block type="submit">ارسال تیکت</Button>
+              </motion.form>
+            )}
+          </AnimatePresence>
           {tickets.map((ticket) => (
             <div key={ticket.id} className="row between" style={{ fontSize: 12.5, padding: '8px 2px', borderBottom: '1px solid var(--line)' }}>
               <b>{ticket.subject}</b>
@@ -1110,13 +1127,18 @@ export function Jobs() {
             <input className="input" value={specialty} onChange={(event) => setSpecialty(event.target.value)} placeholder="تخصص (مثلاً قلب)" />
             <input className="input" value={city} onChange={(event) => setCity(event.target.value)} placeholder="شهر" />
           </div>
-          <select className="select" value={employment} onChange={(event) => setEmployment(event.target.value)}>
-            <option value="">همه نوع همکاری</option>
-            <option value="full_time">تمام‌وقت</option>
-            <option value="part_time">پاره‌وقت</option>
-            <option value="teaching">تدریس</option>
-            <option value="collaboration">همکاری حرفه‌ای</option>
-          </select>
+          <GlassSelect
+            ariaLabel="نوع همکاری"
+            value={employment}
+            onChange={setEmployment}
+            options={[
+              { value: '', label: 'همه نوع همکاری' },
+              { value: 'full_time', label: 'تمام‌وقت' },
+              { value: 'part_time', label: 'پاره‌وقت' },
+              { value: 'teaching', label: 'تدریس' },
+              { value: 'collaboration', label: 'همکاری حرفه‌ای' },
+            ]}
+          />
         </div>
 
         {!loading && items.length === 0 && (
@@ -1309,12 +1331,17 @@ export function Employer() {
               <input className="input" name="specialty" placeholder="تخصص" required />
               <input className="input" name="city" placeholder="شهر" required />
             </div>
-            <select className="select" name="employment_type" defaultValue="full_time">
-              <option value="full_time">تمام‌وقت</option>
-              <option value="part_time">پاره‌وقت</option>
-              <option value="teaching">تدریس</option>
-              <option value="collaboration">همکاری</option>
-            </select>
+            <GlassSelect
+              name="employment_type"
+              ariaLabel="نوع همکاری"
+              defaultValue="full_time"
+              options={[
+                { value: 'full_time', label: 'تمام‌وقت' },
+                { value: 'part_time', label: 'پاره‌وقت' },
+                { value: 'teaching', label: 'تدریس' },
+                { value: 'collaboration', label: 'همکاری' },
+              ]}
+            />
             <textarea className="textarea" name="description" placeholder="شرح آگهی" required />
             <Button variant="primary" block loading={busy} type="submit">انتشار آگهی</Button>
           </form>

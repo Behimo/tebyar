@@ -9,7 +9,7 @@ import { Icon } from '../icons'
 import { IOS_EASE, IOS_SPRING } from '../motion'
 import { QuotaHint } from '../pro'
 import type { ChatMessage, CommunityCard, Conversation, Me, Post, Topic, UserCard } from '../types'
-import { Avatar, Button, ConfirmSheet, Empty, Field, ListSkel, Sheet, Top, VerifiedSeal, errText, useToast } from '../ui'
+import { Avatar, Button, ConfirmSheet, Empty, Field, GlassSelect, ListSkel, Sheet, Top, VerifiedSeal, errText, useToast } from '../ui'
 import { PostGrid, PostViewer } from '../post-ui'
 import { realtime } from '../realtime'
 
@@ -973,14 +973,19 @@ export function EditProfile() {
           }}
         >
           <h2 className="section-title section-title--tight">افزودن سابقه و دستاورد</h2>
-          <select className="select" name="kind" defaultValue="experience">
-            <option value="education">تحصیل</option>
-            <option value="experience">شغل</option>
-            <option value="publication">مقاله</option>
-            <option value="certificate">دوره</option>
-            <option value="talk">سخنرانی</option>
-            <option value="skill">مهارت</option>
-          </select>
+          <GlassSelect
+            name="kind"
+            ariaLabel="نوع سابقه"
+            defaultValue="experience"
+            options={[
+              { value: 'education', label: 'تحصیل' },
+              { value: 'experience', label: 'شغل' },
+              { value: 'publication', label: 'مقاله' },
+              { value: 'certificate', label: 'دوره' },
+              { value: 'talk', label: 'سخنرانی' },
+              { value: 'skill', label: 'مهارت' },
+            ]}
+          />
           <input className="input" name="title" placeholder="عنوان" required />
           <div className="two">
             <input className="input" name="subtitle" placeholder="محل یا ناشر" />
