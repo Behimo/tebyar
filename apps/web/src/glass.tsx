@@ -136,7 +136,7 @@ function buildSnellDisplacementUri(
 
   ctx.putImageData(img, 0, 0)
   const uri = canvas.toDataURL('image/png')
-  if (mapCache.size > 24) {
+  if (mapCache.size > 48) {
     const first = mapCache.keys().next().value
     if (first) mapCache.delete(first)
   }
@@ -159,6 +159,11 @@ export function LiquidGlassDefs() {
     return buildSnellDisplacementUri(44, 44, 22, 14, 'circle')
   }, [])
 
+  const pillMap = useMemo(() => {
+    if (!CHROMIUM_REFRACT) return ''
+    return buildSnellDisplacementUri(280, 46, 23, 14, 'squircle')
+  }, [])
+
   if (!CHROMIUM_REFRACT || !circleMap) return null
 
   return (
@@ -174,13 +179,22 @@ export function LiquidGlassDefs() {
           <feImage result="dispMap" x={0} y={0} width={44} height={44} preserveAspectRatio="none" href={circleMap} />
           <feDisplacementMap in="SourceGraphic" in2="dispMap" scale={-16} xChannelSelector="R" yChannelSelector="G" />
         </filter>
+        {pillMap && (
+          <filter id="tebyar-lg-pill" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
+            <feImage result="dispMap" x={0} y={0} width={280} height={46} preserveAspectRatio="none" href={pillMap} />
+            <feDisplacementMap in="SourceGraphic" in2="dispMap" scale={-18} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        )}
       </defs>
     </svg>
   )
 }
 
+export type LiquidGlassVariant = 'default' | 'sheet' | 'pill' | 'card' | 'vivid'
+
 export function LiquidGlassSurface({
   as = 'div',
+  variant = 'default',
   className = '',
   style,
   radius = 24,
@@ -188,10 +202,12 @@ export function LiquidGlassSurface({
   scale = -22,
   blur = 8,
   chromatic = false,
+  role,
   ariaLabel,
   children,
 }: {
-  as?: 'div' | 'nav' | 'section'
+  as?: 'div' | 'nav' | 'section' | 'header'
+  variant?: LiquidGlassVariant
   className?: string
   style?: CSSProperties
   radius?: number
@@ -199,6 +215,7 @@ export function LiquidGlassSurface({
   scale?: number
   blur?: number
   chromatic?: boolean
+  role?: string
   ariaLabel?: string
   children: ReactNode
 }) {
@@ -234,6 +251,7 @@ export function LiquidGlassSurface({
     : `blur(${blur}px) brightness(1.04) saturate(1.45)`
 
   const Tag = as as 'div'
+  const variantClass = variant !== 'default' ? `lg-shell--${variant}` : ''
 
   return (
     <>
@@ -274,7 +292,7 @@ export function LiquidGlassSurface({
           </defs>
         </svg>
       )}
-      <Tag ref={ref} className={`lg-shell ${className}`.trim()} style={style} aria-label={ariaLabel}>
+      <Tag ref={ref} className={`lg-shell ${variantClass} ${className}`.trim()} style={style} role={role} aria-label={ariaLabel}>
         <span
           className="lg-refract"
           aria-hidden="true"

@@ -4,7 +4,9 @@ import { AnimatePresence, motion } from 'motion/react'
 import { api, when } from '../api'
 import { readCache, writeCache } from '../cache'
 import { useAuth } from '../auth'
+import { LiquidGlassSurface } from '../glass'
 import { Icon } from '../icons'
+import { IOS_EASE, IOS_SPRING } from '../motion'
 import { QuotaHint } from '../pro'
 import type { ChatMessage, CommunityCard, Conversation, Me, Post, Topic, UserCard } from '../types'
 import { Avatar, Button, ConfirmSheet, Empty, Field, ListSkel, Sheet, Top, VerifiedSeal, errText, useToast } from '../ui'
@@ -348,9 +350,9 @@ export function Chat() {
           {messages.map((message) => (
             <motion.div
               key={message.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.16 }}
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={IOS_SPRING}
               className={message.mine ? 'bubble me' : 'bubble them'}
             >
               {!message.mine && message.sender_name && <div className="meta sender">{message.sender_name}</div>}
@@ -408,7 +410,7 @@ export function Chat() {
           </button>
           <input ref={fileRef} className="composer-file" name="attachment" type="file" accept="image/*,application/pdf" tabIndex={-1} />
           <input className="input" name="body" value={text} onChange={(event) => setText(event.target.value)} placeholder="پیام..." aria-label="متن پیام" />
-          <button className="icon-btn" style={{ background: text.trim() ? 'var(--cobalt)' : undefined, color: text.trim() ? '#fff' : undefined }} type="submit" aria-label="ارسال">
+          <button className={text.trim() ? 'icon-btn is-accent' : 'icon-btn'} type="submit" aria-label="ارسال">
             <Icon name="send" />
           </button>
         </form>
@@ -465,7 +467,16 @@ function ProfileTabs({ payload }: { payload: ProfilePayload; onChange?: () => vo
   ]
   return (
     <>
-      <nav className="profile-segments" aria-label="بخش‌های پروفایل">
+      <LiquidGlassSurface
+        as="nav"
+        variant="pill"
+        className="profile-segments"
+        radius={18}
+        bezel={14}
+        scale={-18}
+        blur={14}
+        ariaLabel="بخش‌های پروفایل"
+      >
         {items.map((item) => {
           const active = tab === item.key
           return (
@@ -473,16 +484,20 @@ function ProfileTabs({ payload }: { payload: ProfilePayload; onChange?: () => vo
               {active && (
                 <motion.span
                   layoutId="profile-seg-pill"
-                  className="seg-pill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                />
+                  className="seg-pill lg-nested-pill"
+                  transition={IOS_SPRING}
+                >
+                  <span className="lg-nested-pill__refract" aria-hidden="true" />
+                  <span className="lg-nested-pill__tint" aria-hidden="true" />
+                  <span className="lg-nested-pill__specular" aria-hidden="true" />
+                </motion.span>
               )}
               <Icon name={item.icon} />
               <span>{item.label}</span>
             </button>
           )
         })}
-      </nav>
+      </LiquidGlassSurface>
       <div className="profile-tab-panel">
         {tab === 'posts' && (
           <>
@@ -570,77 +585,79 @@ function ProfileLayout({
 
   return (
     <div className="profile-layout">
-      <header className="profile-hero-card">
-        <div className="profile-cover" aria-hidden="true" />
-        <div className="profile-hero-inner">
-          <div className="profile-avatar-wrap">
-            <Avatar user={user} large />
-          </div>
-          <div className="profile-name-row">
-            <h1>{user.name}</h1>
-            <VerifiedSeal user={user} />
-            {user.is_pro && (
-              <span className="pro-badge"><Icon name="crown" filled /> پرو</span>
+      <LiquidGlassSurface as="header" variant="card" className="profile-hero-card" radius={26} bezel={22} scale={-24} blur={14}>
+        <div className="profile-hero-content">
+          <div className="profile-cover" aria-hidden="true" />
+          <div className="profile-hero-inner">
+            <div className="profile-avatar-wrap">
+              <Avatar user={user} large />
+            </div>
+            <div className="profile-name-row">
+              <h1>{user.name}</h1>
+              <VerifiedSeal user={user} />
+              {user.is_pro && (
+                <span className="pro-badge"><Icon name="crown" filled /> پرو</span>
+              )}
+            </div>
+            {user.headline && <p className="profile-headline">{user.headline}</p>}
+            {(roleOrSpec || user.city) && (
+              <p className="profile-sub">
+                {roleOrSpec && <span>{roleOrSpec}</span>}
+                {roleOrSpec && user.city && <span aria-hidden="true">·</span>}
+                {user.city && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="mapPin" />{user.city}</span>}
+              </p>
             )}
-          </div>
-          {user.headline && <p className="profile-headline">{user.headline}</p>}
-          {(roleOrSpec || user.city) && (
-            <p className="profile-sub">
-              {roleOrSpec && <span>{roleOrSpec}</span>}
-              {roleOrSpec && user.city && <span aria-hidden="true">·</span>}
-              {user.city && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="mapPin" />{user.city}</span>}
-            </p>
-          )}
-          <div className="profile-badges-row">
-            {user.open_to_work && (
-              <span className="chip chip-teal"><Icon name="briefcase" /> آماده همکاری</span>
-            )}
-            {user.specialty_title && (
-              <span className={user.badges.specialty ? 'chip chip-teal' : 'chip chip-blue'}>
-                {user.badges.specialty && <Icon name="check" />}
-                تخصص {user.badges.specialty ? 'تأییدشده' : 'خوداظهاری'}
-              </span>
-            )}
-            {user.badges.education && !user.badges.license && (
-              <span className="chip chip-violet"><Icon name="graduation" /> هویت تحصیلی</span>
-            )}
-          </div>
-          {user.bio && <p className="profile-bio">{user.bio}</p>}
-          <div className="profile-stats-bar">
-            <div><b>{faCount.format(user.posts_count)}</b><span>پست</span></div>
-            <button type="button" className="profile-stat-btn" onClick={() => openFollowList('followers')}>
-              <b>{faCount.format(user.followers_count)}</b><span>دنبال‌کننده</span>
+            <div className="profile-badges-row">
+              {user.open_to_work && (
+                <span className="chip chip-teal"><Icon name="briefcase" /> آماده همکاری</span>
+              )}
+              {user.specialty_title && (
+                <span className={user.badges.specialty ? 'chip chip-teal' : 'chip chip-blue'}>
+                  {user.badges.specialty && <Icon name="check" />}
+                  تخصص {user.badges.specialty ? 'تأییدشده' : 'خوداظهاری'}
+                </span>
+              )}
+              {user.badges.education && !user.badges.license && (
+                <span className="chip chip-violet"><Icon name="graduation" /> هویت تحصیلی</span>
+              )}
+            </div>
+            {user.bio && <p className="profile-bio">{user.bio}</p>}
+            <div className="profile-stats-bar">
+              <div><b>{faCount.format(user.posts_count)}</b><span>پست</span></div>
+              <button type="button" className="profile-stat-btn" onClick={() => openFollowList('followers')}>
+                <b>{faCount.format(user.followers_count)}</b><span>دنبال‌کننده</span>
+              </button>
+              <button type="button" className="profile-stat-btn" onClick={() => openFollowList('following')}>
+                <b>{faCount.format(user.following_count)}</b><span>دنبال‌شده</span>
+              </button>
+            </div>
+            <div className="profile-actions">{actions}</div>
+            <button
+              className={aboutOpen ? 'profile-about-toggle is-open' : 'profile-about-toggle'}
+              type="button"
+              onClick={() => setAboutOpen((v) => !v)}
+            >
+              <span>{aboutOpen ? 'بستن سوابق' : hasEntries ? 'سوابق علمی و حرفه‌ای' : 'اطلاعات و اعتبارسنجی'}</span>
+              <Icon name="chevronDown" />
             </button>
-            <button type="button" className="profile-stat-btn" onClick={() => openFollowList('following')}>
-              <b>{faCount.format(user.following_count)}</b><span>دنبال‌شده</span>
-            </button>
+            <AnimatePresence initial={false}>
+              {aboutOpen && (
+                <motion.div
+                  className="profile-about"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.24, ease: IOS_EASE }}
+                  style={{ overflow: 'hidden' }}
+                >
+                  <AboutSection user={user} />
+                  <p className="profile-disclaimer">نشان آبی فقط تأیید هویت فردی است. اعتبار علمی جدا نمایش داده می‌شود.</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-          <div className="profile-actions">{actions}</div>
-          <button
-            className={aboutOpen ? 'profile-about-toggle is-open' : 'profile-about-toggle'}
-            type="button"
-            onClick={() => setAboutOpen((v) => !v)}
-          >
-            <span>{aboutOpen ? 'بستن سوابق' : hasEntries ? 'سوابق علمی و حرفه‌ای' : 'اطلاعات و اعتبارسنجی'}</span>
-            <Icon name="chevronDown" />
-          </button>
-          <AnimatePresence initial={false}>
-            {aboutOpen && (
-              <motion.div
-                className="profile-about"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
-                style={{ overflow: 'hidden' }}
-              >
-                <AboutSection user={user} />
-                <p className="profile-disclaimer">نشان آبی فقط تأیید هویت فردی است. اعتبار علمی جدا نمایش داده می‌شود.</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
-      </header>
+      </LiquidGlassSurface>
       {children}
       <Sheet open={followModal != null} onClose={() => setFollowModal(null)}>
         <div className="stack">
@@ -1121,20 +1138,22 @@ export function Explore() {
       <Top title="اکسپلور" back />
       <div className="screen-body search-screen explore-screen">
         <div className="pad">
-          <div className="explore-search-pill">
-            <Icon name="search" />
-            <input
-              value={q}
-              onChange={(event) => setQ(event.target.value)}
-              placeholder="جست‌وجوی نام پزشک، پست یا #هشتگ..."
-              aria-label="جست‌وجو در اکسپلور"
-            />
-            {q && (
-              <button type="button" className="text-btn" style={{ padding: 4 }} aria-label="پاک‌کردن" onClick={() => setQ('')}>
-                <Icon name="close" />
-              </button>
-            )}
-          </div>
+          <LiquidGlassSurface variant="pill" className="explore-search-pill" radius={22} bezel={14} scale={-18} blur={14}>
+            <div className="explore-search-pill__inner">
+              <Icon name="search" />
+              <input
+                value={q}
+                onChange={(event) => setQ(event.target.value)}
+                placeholder="جست‌وجوی نام پزشک، پست یا #هشتگ..."
+                aria-label="جست‌وجو در اکسپلور"
+              />
+              {q && (
+                <button type="button" className="text-btn" style={{ padding: 4 }} aria-label="پاک‌کردن" onClick={() => setQ('')}>
+                  <Icon name="close" />
+                </button>
+              )}
+            </div>
+          </LiquidGlassSurface>
 
           {!q.trim() && tags.length > 0 && (
             <div className="explore-tags">

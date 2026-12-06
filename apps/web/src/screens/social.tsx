@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { api, assetUrl } from '../api'
 import { useAuth } from '../auth'
 import { recordDetailView } from '../impressions'
+import { IOS_GENTLE_SPRING, IOS_SPRING } from '../motion'
 import { QuotaHint } from '../pro'
 import type { Conversation, Notice, Post, Story, Topic, Reply, CommunityCard } from '../types'
 import {
@@ -586,18 +587,32 @@ export function Home() {
             { value: 'latest' as const, label: 'جدیدترین' },
             { value: 'views' as const, label: 'پربازدید' },
             { value: 'hot' as const, label: 'داغ‌ترین' },
-          ]).map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="tab"
-              aria-selected={sort === option.value}
-              className={sort === option.value ? 'chip filter-chip is-on' : 'chip filter-chip'}
-              onClick={() => changeSort(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
+          ]).map((option) => {
+            const active = sort === option.value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={active ? 'chip filter-chip is-on' : 'chip filter-chip'}
+                onClick={() => changeSort(option.value)}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="home-sort-pill"
+                    className="filter-chip-pill lg-nested-pill"
+                    transition={IOS_SPRING}
+                  >
+                    <span className="lg-nested-pill__refract" aria-hidden="true" />
+                    <span className="lg-nested-pill__tint" aria-hidden="true" />
+                    <span className="lg-nested-pill__specular" aria-hidden="true" />
+                  </motion.span>
+                )}
+                <span>{option.label}</span>
+              </button>
+            )
+          })}
         </div>
 
         {loading && posts.length === 0 && <Skel />}
@@ -889,9 +904,9 @@ export function Communities() {
         {items.map((item, idx) => (
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, delay: Math.min(idx * 0.04, 0.24) }}
+            initial={{ opacity: 0, y: 12, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ ...IOS_GENTLE_SPRING, delay: Math.min(idx * 0.04, 0.24) }}
           >
             <Link to={`/communities/${item.slug}`} className="card stack">
               <div className="community-card-head">
@@ -1073,7 +1088,7 @@ export function TopicPage() {
                         className="poll-opt-fill"
                         initial={{ width: 0 }}
                         animate={{ width: `${option.percent}%` }}
-                        transition={{ duration: 0.45, ease: [0.32, 0.72, 0, 1] }}
+                        transition={IOS_GENTLE_SPRING}
                       />
                       <span className="poll-opt-inner">
                         <b>{option.label}{voted ? ' ✓' : ''}</b>

@@ -18,7 +18,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { api, assetUrl, when } from './api'
 import { removePostFromFeeds } from './feed-store'
+import { LiquidGlassSurface } from './glass'
 import { useImpression, type ImpressionSource } from './impressions'
+import { IOS_GENTLE_SPRING, IOS_SHEET_SPRING, IOS_SPRING } from './motion'
 import type { AudienceGroup, Post, UserCard } from './types'
 import { Brand, Icon } from './icons'
 
@@ -69,10 +71,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <motion.div
                 key={item.id}
                 className={`toast-item is-${item.kind}`}
-                initial={{ opacity: 0, y: 18, scale: 0.96 }}
+                initial={{ opacity: 0, y: 22, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.96 }}
-                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                exit={{ opacity: 0, y: 12, scale: 0.92 }}
+                transition={IOS_SPRING}
               >
                 <Icon name={item.kind === 'error' ? 'xCircle' : item.kind === 'success' ? 'check' : 'sparkles'} />
                 <span>{item.text}</span>
@@ -325,11 +327,17 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div
+    <LiquidGlassSurface
+      as="div"
+      variant="pill"
       className={`segmented ${className}`.trim()}
       style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
+      radius={18}
+      bezel={14}
+      scale={-18}
+      blur={14}
       role="tablist"
-      aria-label={ariaLabel}
+      ariaLabel={ariaLabel}
     >
       {options.map((opt) => {
         const active = opt.value === value
@@ -345,16 +353,20 @@ export function Segmented<T extends string>({
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="seg-pill"
-                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-              />
+                className="seg-pill lg-nested-pill"
+                transition={IOS_SPRING}
+              >
+                <span className="lg-nested-pill__refract" aria-hidden="true" />
+                <span className="lg-nested-pill__tint" aria-hidden="true" />
+                <span className="lg-nested-pill__specular" aria-hidden="true" />
+              </motion.span>
             )}
             {opt.icon && <Icon name={opt.icon} />}
             <span>{opt.label}</span>
           </button>
         )
       })}
-    </div>
+    </LiquidGlassSurface>
   )
 }
 
@@ -414,15 +426,15 @@ export function Sheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.22 }}
           onClick={onClose}
         >
           <motion.div
-            className="sheet"
+            className="sheet-motion"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 400, damping: 36, mass: 0.9 }}
+            transition={IOS_SHEET_SPRING}
             drag="y"
             dragControls={dragControls}
             dragListener={false}
@@ -433,14 +445,18 @@ export function Sheet({
             }}
             onClick={(event) => event.stopPropagation()}
           >
-            <div
-              className="sheet-handle-zone"
-              onPointerDown={(event) => dragControls.start(event)}
-              aria-hidden="true"
-            >
-              <span className="sheet-handle" />
-            </div>
-            {children}
+            <LiquidGlassSurface variant="sheet" className="sheet" radius={28} bezel={20} scale={-22} blur={22}>
+              <div
+                className="sheet-handle-zone"
+                onPointerDown={(event) => dragControls.start(event)}
+                aria-hidden="true"
+              >
+                <span className="sheet-handle" />
+              </div>
+              <div className="sheet-scroll">
+                {children}
+              </div>
+            </LiquidGlassSurface>
           </motion.div>
         </motion.div>
       )}
@@ -708,9 +724,9 @@ export function Empty({
   return (
     <motion.div
       className="empty-card"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+      initial={{ opacity: 0, y: 12, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={IOS_GENTLE_SPRING}
     >
       <span className="empty-icon"><Icon name={icon} /></span>
       <strong>{title}</strong>
@@ -873,9 +889,9 @@ export function PostCard({
     <motion.article
       ref={impressionRef}
       className={cardClass}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+      initial={{ opacity: 0, y: 14, scale: 0.988 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={IOS_GENTLE_SPRING}
     >
       <div className="post-head">
         {authorHref

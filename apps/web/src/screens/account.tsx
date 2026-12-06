@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { api, when } from '../api'
 import { useAuth } from '../auth'
 import { LiquidGlassSurface } from '../glass'
+import { IOS_EASE, IOS_GENTLE_SPRING } from '../motion'
 import type { Me, Notice, Post, UserCard, Vacancy } from '../types'
 import { Avatar, Button, ConfirmSheet, Empty, Field, OtpInput, Person, Toggle, Top, VerifiedSeal, errText, latinDigits, useToast } from '../ui'
 import { PostGrid } from '../post-ui'
@@ -66,11 +67,11 @@ export function Login() {
   return (
     <div className="screen-body auth-screen">
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+        initial={{ opacity: 0, y: 14, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={IOS_GENTLE_SPRING}
       >
-        <LiquidGlassSurface as="section" className="auth-hero-card" radius={26} bezel={22} scale={-26} blur={10} chromatic>
+        <LiquidGlassSurface as="section" variant="vivid" className="auth-hero-card" radius={26} bezel={22} scale={-26} blur={12} chromatic>
           <span className="auth-blob auth-blob-1" aria-hidden="true" />
           <span className="auth-blob auth-blob-2" aria-hidden="true" />
           <div className="auth-hero-card__inner">
@@ -91,7 +92,7 @@ export function Login() {
         onSubmit={submit}
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.08, ease: [0.32, 0.72, 0, 1] }}
+        transition={{ duration: 0.34, delay: 0.08, ease: IOS_EASE }}
       >
         <Field label="شماره موبایل" htmlFor="login-phone" error={error}>
           <div className="phone-group">
@@ -516,15 +517,17 @@ export function Pending() {
     <>
       <Top title="وضعیت حساب" />
       <div className="screen-body pad stack-lg" style={{ paddingTop: 14 }}>
-        <div className="pending-hero">
-          <div className={orbClass}>
-            <Icon name={orbIcon} />
+        <LiquidGlassSurface as="section" variant="card" className="pending-hero" radius={26} bezel={20} scale={-24} blur={14} chromatic>
+          <div className="pending-hero__inner">
+            <div className={orbClass}>
+              <Icon name={orbIcon} />
+            </div>
+            <h2 style={{ fontSize: 19 }}>{user?.status_label || 'در انتظار بررسی'}</h2>
+            <p className="muted" style={{ fontSize: 13.5, maxWidth: '34ch', lineHeight: 1.75 }}>
+              {user?.verification?.note || 'مدارک و مشخصات شما در صف بررسی تیم احراز طبیار قرار دارد. به‌محض تأیید، دسترسی کامل فعال می‌شود.'}
+            </p>
           </div>
-          <h2 style={{ fontSize: 19 }}>{user?.status_label || 'در انتظار بررسی'}</h2>
-          <p className="muted" style={{ fontSize: 13.5, maxWidth: '34ch', lineHeight: 1.75 }}>
-            {user?.verification?.note || 'مدارک و مشخصات شما در صف بررسی تیم احراز طبیار قرار دارد. به‌محض تأیید، دسترسی کامل فعال می‌شود.'}
-          </p>
-        </div>
+        </LiquidGlassSurface>
 
         <div className="card">
           <div className="timeline">
@@ -615,9 +618,9 @@ export function Notifications() {
               key={item.id}
               type="button"
               className={item.read_at ? 'notice-row' : 'notice-row is-unread'}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, delay: Math.min(idx * 0.03, 0.25) }}
+              initial={{ opacity: 0, y: 10, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ ...IOS_GENTLE_SPRING, delay: Math.min(idx * 0.03, 0.25) }}
               onClick={() => item.href && navigate(item.href)}
             >
               <span className={badge.cls}><Icon name={badge.icon} /></span>
@@ -785,7 +788,7 @@ export function Settings() {
         </Link>
 
         {(user.permissions?.subscribe ?? true) && (
-        <LiquidGlassSurface as="section" className="settings-pro-card" radius={22} bezel={18} scale={-22} blur={10}>
+        <LiquidGlassSurface as="section" variant="vivid" className="settings-pro-card" radius={22} bezel={18} scale={-24} blur={12}>
           <div className="settings-pro-card__inner">
             <div className="settings-pro-head">
               <div className="settings-pro-title">
@@ -1123,9 +1126,9 @@ export function Jobs() {
         {items.map((item, idx) => (
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, delay: Math.min(idx * 0.04, 0.24) }}
+            initial={{ opacity: 0, y: 12, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ ...IOS_GENTLE_SPRING, delay: Math.min(idx * 0.04, 0.24) }}
           >
             <Link to={`/jobs/${item.id}`} className="card stack">
               <div className="job-card-head">

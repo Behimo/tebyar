@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { motion } from 'motion/react'
 import { api, ApiError, assetUrl, when } from '../api'
 import { useAuth } from '../auth'
 import { Icon } from '../icons'
+import { IOS_GENTLE_SPRING } from '../motion'
 import { openUpgradeSheet } from '../pro'
 import type { InsightsOverview, InsightsSeriesPoint, MetricValue, PostInsights } from '../types'
 import { Button, Empty, ListSkel, Segmented, Top, errText } from '../ui'
@@ -57,15 +59,16 @@ function SvgBarChart({
           const y = height - h
           const isPicked = activeIdx === idx
           return (
-            <rect
+            <motion.rect
               key={item.label}
               x={x}
-              y={y}
               width={barW}
-              height={h}
               rx={Math.min(4, barW / 2)}
               fill={color}
               opacity={activeIdx == null || isPicked ? 0.92 : 0.4}
+              initial={{ y: height, height: 0 }}
+              animate={{ y, height: h }}
+              transition={{ ...IOS_GENTLE_SPRING, delay: Math.min(idx * 0.015, 0.25) }}
               onClick={() => setActiveIdx(idx)}
               style={{ cursor: 'pointer' }}
             />
@@ -138,7 +141,12 @@ export function InsightsPage() {
 
         {data && (
           <>
-            <div className="insight-kpi-grid">
+            <motion.div
+              className="insight-kpi-grid"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={IOS_GENTLE_SPRING}
+            >
               <div className="insight-kpi">
                 <div className="insight-kpi-head"><span>بازدید (Impressions)</span><Icon name="eye" /></div>
                 <b>{fa.format(data.summary.impressions.value)}</b>
@@ -169,7 +177,7 @@ export function InsightsPage() {
                 <b>{fa.format(data.summary.engagements_total.value)}</b>
                 <DeltaPill metric={data.summary.engagements_total} />
               </div>
-            </div>
+            </motion.div>
 
             <section className="insight-chart-card">
               <div className="row between">

@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { api, when } from './api'
 import { useAuth } from './auth'
+import { LiquidGlassSurface } from './glass'
 import { useImpression, type ImpressionSource } from './impressions'
+import { IOS_GENTLE_SPRING, IOS_SHEET_SPRING, IOS_SPRING } from './motion'
 import { QuotaHint } from './pro'
 import type { Comment, Post } from './types'
 import { Avatar, ListSkel, MediaCarousel, MentionBox, MentionText, Person, PostOwnerActions, VerifiedSeal, postCover, PostCard, errText, useToast } from './ui'
@@ -29,7 +31,12 @@ function IgCommentBlock({
   const thread = { id: comment.id, name: comment.author.name }
   const href = authorLink(comment.author)
   return (
-    <article className="ig-comment">
+    <motion.article
+      className="ig-comment"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={IOS_GENTLE_SPRING}
+    >
       <Avatar user={comment.author} small />
       <div className="ig-comment-body">
         <div className="ig-comment-bubble">
@@ -69,7 +76,7 @@ function IgCommentBlock({
           )
         })}
       </div>
-    </article>
+    </motion.article>
   )
 }
 
@@ -127,16 +134,16 @@ export function CommentSheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.22 }}
           onClick={onClose}
           role="presentation"
         >
           <motion.div
-            className="comment-sheet"
+            className="sheet-motion"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 400, damping: 36, mass: 0.9 }}
+            transition={IOS_SHEET_SPRING}
             drag="y"
             dragControls={dragControls}
             dragListener={false}
@@ -147,75 +154,86 @@ export function CommentSheet({
             }}
             onClick={(event) => event.stopPropagation()}
           >
-            <div
-              className="comment-sheet-handle-zone"
-              onPointerDown={(event) => dragControls.start(event)}
-              aria-hidden="true"
-            >
-              <span className="comment-sheet-handle" />
-            </div>
-            <header className="comment-sheet-head">
-              <div className="comment-sheet-title">
-                <h2>نظرات</h2>
-                {post && post.comments_count > 0 && <span className="chip chip-blue">{faCount.format(post.comments_count)}</span>}
+            <LiquidGlassSurface variant="sheet" className="comment-sheet" radius={28} bezel={20} scale={-22} blur={22}>
+              <div
+                className="comment-sheet-handle-zone"
+                onPointerDown={(event) => dragControls.start(event)}
+                aria-hidden="true"
+              >
+                <span className="comment-sheet-handle" />
               </div>
-              <button className="icon-btn" type="button" aria-label="بستن" onClick={onClose}><Icon name="close" /></button>
-            </header>
-            <div className="comment-sheet-body">
-              {error && <div className="error" style={{ marginBottom: 10 }}>{error}</div>}
-              {loading && !post && <ListSkel rows={4} />}
-              {post?.comments?.map((comment) => (
-                <IgCommentBlock key={comment.id} comment={comment} onReplyToThread={pickReply} />
-              ))}
-              {!loading && post && (post.comments?.length ?? 0) === 0 && (
-                <div className="ig-post-empty">هنوز نظری ثبت نشده است — اولین نفر باشید.</div>
-              )}
-            </div>
-            <form
-              className="comment-sheet-compose"
-              onSubmit={(event) => {
-                event.preventDefault()
-                if (!postId || !text.trim() || busy) return
-                setBusy(true)
-                setError('')
-                void api(`/posts/${postId}/comments`, {
-                  method: 'POST',
-                  body: JSON.stringify(replyTo ? { body: text.trim(), parent_id: replyTo.id } : { body: text.trim() }),
-                })
-                  .then(() => {
-                    setText('')
-                    setReplyTo(null)
-                    reload()
-                    void refresh()
-                    toast.show('نظر شما ثبت شد', 'success')
+              <header className="comment-sheet-head">
+                <div className="comment-sheet-title">
+                  <h2>نظرات</h2>
+                  {post && post.comments_count > 0 && <span className="chip chip-blue">{faCount.format(post.comments_count)}</span>}
+                </div>
+                <button className="icon-btn" type="button" aria-label="بستن" onClick={onClose}><Icon name="close" /></button>
+              </header>
+              <div className="comment-sheet-body">
+                {error && <div className="error" style={{ marginBottom: 10 }}>{error}</div>}
+                {loading && !post && <ListSkel rows={4} />}
+                {post?.comments?.map((comment) => (
+                  <IgCommentBlock key={comment.id} comment={comment} onReplyToThread={pickReply} />
+                ))}
+                {!loading && post && (post.comments?.length ?? 0) === 0 && (
+                  <div className="ig-post-empty">هنوز نظری ثبت نشده است — اولین نفر باشید.</div>
+                )}
+              </div>
+              <form
+                className="comment-sheet-compose"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  if (!postId || !text.trim() || busy) return
+                  setBusy(true)
+                  setError('')
+                  void api(`/posts/${postId}/comments`, {
+                    method: 'POST',
+                    body: JSON.stringify(replyTo ? { body: text.trim(), parent_id: replyTo.id } : { body: text.trim() }),
                   })
-                  .catch((reason) => setError(errText(reason)))
-                  .finally(() => setBusy(false))
-              }}
-            >
-              {replyTo && (
-                <div className="ig-reply-strip">
-                  <span>پاسخ به <b>{replyTo.name}</b></span>
-                  <button type="button" className="text-btn" onClick={() => setReplyTo(null)}>انصراف</button>
+                    .then(() => {
+                      setText('')
+                      setReplyTo(null)
+                      reload()
+                      void refresh()
+                      toast.show('نظر شما ثبت شد', 'success')
+                    })
+                    .catch((reason) => setError(errText(reason)))
+                    .finally(() => setBusy(false))
+                }}
+              >
+                <AnimatePresence initial={false}>
+                  {replyTo && (
+                    <motion.div
+                      className="ig-reply-strip"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={IOS_SPRING}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      <span>پاسخ به <b>{replyTo.name}</b></span>
+                      <button type="button" className="text-btn" onClick={() => setReplyTo(null)}>انصراف</button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                <div style={{ padding: '6px 14px 0' }}><QuotaHint quotaKey="comments" /></div>
+                <div className="ig-compose-row">
+                  {user && <Avatar user={user} small />}
+                  <div className="ig-compose-pill">
+                    <MentionBox
+                      inputRef={inputRef}
+                      className="ig-compose-input"
+                      value={text}
+                      onChange={setText}
+                      placeholder={replyTo ? `پاسخ به ${replyTo.name}...` : 'نظر خود را بنویسید... (@ منشن)'}
+                    />
+                    <button className="ig-compose-send" type="submit" disabled={busy || !text.trim()} aria-label="ارسال نظر">
+                      <Icon name="send" />
+                    </button>
+                  </div>
                 </div>
-              )}
-              <div style={{ padding: '6px 14px 0' }}><QuotaHint quotaKey="comments" /></div>
-              <div className="ig-compose-row">
-                {user && <Avatar user={user} small />}
-                <div className="ig-compose-pill">
-                  <MentionBox
-                    inputRef={inputRef}
-                    className="ig-compose-input"
-                    value={text}
-                    onChange={setText}
-                    placeholder={replyTo ? `پاسخ به ${replyTo.name}...` : 'نظر خود را بنویسید... (@ منشن)'}
-                  />
-                  <button className="ig-compose-send" type="submit" disabled={busy || !text.trim()} aria-label="ارسال نظر">
-                    <Icon name="send" />
-                  </button>
-                </div>
-              </div>
-            </form>
+              </form>
+            </LiquidGlassSurface>
           </motion.div>
         </motion.div>
       )}
@@ -244,20 +262,21 @@ function IgPostToolbar({
   return (
     <section className="ig-post-toolbar">
       <div className="ig-post-actions">
-        <motion.button whileTap={{ scale: 0.88 }} className={post.reacted ? 'ig-act like is-on' : 'ig-act like'} type="button" onClick={onLike} aria-pressed={post.reacted}>
+        <motion.button whileTap={{ scale: 0.88 }} transition={IOS_SPRING} className={post.reacted ? 'ig-act like is-on' : 'ig-act like'} type="button" onClick={onLike} aria-pressed={post.reacted}>
           <Icon name="heart" filled={post.reacted} />
           {post.reactions_count > 0 && <span>{faCount.format(post.reactions_count)}</span>}
         </motion.button>
-        <button className="ig-act" type="button" onClick={() => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' })} aria-label="نظرات">
+        <motion.button whileTap={{ scale: 0.88 }} transition={IOS_SPRING} className="ig-act" type="button" onClick={() => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' })} aria-label="نظرات">
           <Icon name="comment" filled={false} />
           {post.comments_count > 0 && <span>{faCount.format(post.comments_count)}</span>}
-        </button>
-        <motion.button whileTap={{ scale: 0.88 }} className={post.reposted ? 'ig-act repost is-on' : 'ig-act repost'} type="button" onClick={onRepost} aria-label="بازنشر" aria-pressed={post.reposted}>
+        </motion.button>
+        <motion.button whileTap={{ scale: 0.88 }} transition={IOS_SPRING} className={post.reposted ? 'ig-act repost is-on' : 'ig-act repost'} type="button" onClick={onRepost} aria-label="بازنشر" aria-pressed={post.reposted}>
           <Icon name="repost" />
           {post.reposts_count > 0 && <span>{faCount.format(post.reposts_count)}</span>}
         </motion.button>
         <motion.button
           whileTap={{ scale: 0.88 }}
+          transition={IOS_SPRING}
           className={saved ? 'ig-act bookmark is-on' : 'ig-act bookmark'}
           type="button"
           aria-label="ذخیره"

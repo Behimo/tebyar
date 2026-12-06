@@ -4,6 +4,7 @@ import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useNav
 import { motion } from 'motion/react'
 import { useAuth } from './auth'
 import { LiquidGlassDefs, LiquidGlassSurface } from './glass'
+import { IOS_EASE, IOS_SPRING } from './motion'
 import { UpgradeSheet } from './pro'
 import { Sheet, Skel } from './ui'
 import { Icon } from './icons'
@@ -62,7 +63,7 @@ function Shell() {
     : ['/', '/communities', '/explore', '/profile']
   const showTabs = user?.account_status === 'verified' && user.role !== 'employer' && mainPaths.includes(location.pathname)
   const isMainTab = mainPaths.includes(location.pathname)
-  const offset = navType === 'POP' ? 16 : -16
+  const offset = navType === 'POP' ? 24 : -24
   const askOnly = permissions != null && permissions.ask && !permissions.post && !permissions.case && !permissions.poll && !permissions.discussion
 
   return (
@@ -73,9 +74,9 @@ function Shell() {
           key={location.pathname}
           className="screen is-active"
           data-tabbar={showTabs ? 'on' : 'off'}
-          initial={isMainTab ? { opacity: 0, scale: 0.992 } : { opacity: 0, x: offset }}
+          initial={isMainTab ? { opacity: 0, scale: 0.986 } : { opacity: 0, x: offset, scale: 0.988 }}
           animate={{ opacity: 1, x: 0, scale: 1 }}
-          transition={{ duration: isMainTab ? 0.18 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: isMainTab ? 0.22 : 0.3, ease: IOS_EASE }}
         >
           <Outlet />
         </motion.div>
@@ -83,17 +84,19 @@ function Shell() {
         {showTabs && (
           <LiquidGlassSurface
             as="nav"
+            variant="pill"
             className="tabbar"
             radius={26}
             bezel={20}
-            scale={-24}
-            blur={16}
+            scale={-28}
+            blur={18}
             ariaLabel="منوی اصلی"
           >
             <Tab to="/" icon="home" label="خانه" />
             <Tab to="/communities" icon="users" label="انجمن" />
             <motion.button
-              whileTap={{ scale: 0.9 }}
+              whileTap={{ scale: 0.88 }}
+              transition={IOS_SPRING}
               className="tab tab-create"
               type="button"
               onClick={() => {
@@ -117,7 +120,7 @@ function Shell() {
           <h2>انتشار محتوای جدید</h2>
           {(permissions?.post ?? true) && (
             <Link className="sheet-item" to="/compose" onClick={() => setSheet(false)}>
-              <Icon name="edit" />
+              <span className="sheet-item-icon tone-cobalt"><Icon name="edit" /></span>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 14.5 }}>پست اجتماعی</div>
                 <div className="muted" style={{ fontSize: 12 }}>متن، تصویر، تجربه روزمره یا لینک مقاله</div>
@@ -126,7 +129,7 @@ function Shell() {
           )}
           {(permissions?.ask ?? true) && (
             <Link className="sheet-item" to="/ask" onClick={() => setSheet(false)}>
-              <Icon name="chat" />
+              <span className="sheet-item-icon tone-teal"><Icon name="chat" /></span>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 14.5 }}>پرسش در انجمن</div>
                 <div className="muted" style={{ fontSize: 12 }}>سؤال خود را از جامعه بپرسید</div>
@@ -135,7 +138,7 @@ function Shell() {
           )}
           {permissions?.discussion && (
             <Link className="sheet-item" to="/discussion" onClick={() => setSheet(false)}>
-              <Icon name="users" />
+              <span className="sheet-item-icon tone-violet"><Icon name="users" /></span>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 14.5 }}>بحث تخصصی</div>
                 <div className="muted" style={{ fontSize: 12 }}>گفت‌وگوی تخصصی با همکاران در انجمن</div>
@@ -144,7 +147,7 @@ function Shell() {
           )}
           {(permissions?.case ?? user?.can_create_case) && (
             <Link className="sheet-item" to="/case" onClick={() => setSheet(false)}>
-              <Icon name="book" />
+              <span className="sheet-item-icon tone-coral"><Icon name="book" /></span>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 14.5 }}>طرح کیس ناشناس</div>
                 <div className="muted" style={{ fontSize: 12 }}>مشورت همکاران بدون افشای مشخصات بیمار</div>
@@ -153,7 +156,7 @@ function Shell() {
           )}
           {(permissions?.poll ?? user?.can_create_poll) && (
             <Link className="sheet-item" to="/poll" onClick={() => setSheet(false)}>
-              <Icon name="chart" />
+              <span className="sheet-item-icon tone-amber"><Icon name="chart" /></span>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 14.5 }}>نظرسنجی تخصصی</div>
                 <div className="muted" style={{ fontSize: 12 }}>سنجش دیدگاه کادر درمان در انجمن</div>
@@ -175,9 +178,13 @@ function Tab({ to, icon, label }: { to: string; icon: string; label: string }) {
       {active && (
         <motion.span
           layoutId="tab-pill"
-          className="tab-active-pill"
-          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-        />
+          className="tab-active-pill lg-nested-pill"
+          transition={IOS_SPRING}
+        >
+          <span className="lg-nested-pill__refract" aria-hidden="true" />
+          <span className="lg-nested-pill__tint" aria-hidden="true" />
+          <span className="lg-nested-pill__specular" aria-hidden="true" />
+        </motion.span>
       )}
       <Icon name={icon} filled={active} />
       <span>{label}</span>
