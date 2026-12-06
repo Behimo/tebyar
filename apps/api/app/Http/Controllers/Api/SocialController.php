@@ -14,6 +14,7 @@ use App\Services\ExploreRanker;
 use App\Support\MediaStore;
 use App\Support\Membership;
 use App\Support\Present;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ class SocialController extends Controller
     {
         $viewer = $request->user();
         $tab = $request->string('tab')->toString() ?: 'suggested';
+        $sort = $request->string('sort')->toString();
         $hidden = Present::hiddenIds($viewer);
         $query = Post::query()->visible()->visibleTo($viewer);
         if ($hidden !== []) {
@@ -36,7 +38,20 @@ class SocialController extends Controller
         if ($tab === 'following') {
             $ids = $viewer->following()->pluck('users.id');
             $query->whereIn('posts.user_id', $ids->isEmpty() ? [0] : $ids);
-        } else {
+        }
+
+        $ordered = false;
+        if ($sort === 'views') {
+            $ordered = true;
+            $this->orderByViews($query);
+        } elseif ($sort === 'hot') {
+            $ordered = true;
+            $this->orderByHot($query);
+        } elseif ($sort === 'latest') {
+            $ordered = true;
+        }
+
+        if (! $ordered && $tab !== 'following') {
             $specialty = $viewer->specialty_title ?? '';
             $city = $viewer->city ?? '';
             $query->orderByRaw(
@@ -49,12 +64,49 @@ class SocialController extends Controller
             ->withCount(['reactions', 'comments', 'reposts'])
             ->withViewerState($viewer)
             ->latest('posts.created_at')
+            ->latest('posts.id')
             ->paginate(12);
 
         return response()->json([
             'data' => $posts->getCollection()->map(fn (Post $post) => Present::post($post, $viewer))->values(),
-            'next_page' => $posts->nextPageUrl(),
+            'next_page' => $posts->hasMorePages() ? $posts->currentPage() + 1 : null,
         ]);
+    }
+
+    private function orderByViews($query): void
+    {
+        $window = now()->subDays(7)->toDateString();
+        $hasRecent = DB::table('post_views')->where('viewed_on', '>=', $window)->exists();
+        $constraint = $hasRecent ? ' and viewed_on >= ?' : '';
+        $bindings = $hasRecent ? [$window] : [];
+
+        $query->orderByRaw(
+            '(select coalesce(sum(views), 0) from post_views where post_views.post_id = posts.id'.$constraint.') desc',
+            $bindings,
+        );
+    }
+
+    private function orderByHot($query): void
+    {
+        $windowStart = now()->subDays(7);
+        if (! Post::query()->visible()->where('created_at', '>=', $windowStart)->exists()) {
+            $windowStart = null;
+        }
+
+        if ($windowStart) {
+            $query->where('posts.created_at', '>=', $windowStart);
+        }
+
+        $engagement = '(select count(*) from reactions where reactions.post_id = posts.id)'
+            .' + 2 * (select count(*) from comments where comments.post_id = posts.id and comments.hidden_at is null)'
+            .' + 3 * (select count(*) from posts as reposted_posts where reposted_posts.repost_of_id = posts.id and reposted_posts.hidden_at is null and reposted_posts.removed_at is null)'
+            .' + 2 * (select count(*) from bookmarks where bookmarks.post_id = posts.id)';
+
+        $ageHours = DB::connection()->getDriverName() === 'sqlite'
+            ? "((strftime('%s', 'now') - strftime('%s', posts.created_at)) / 3600.0)"
+            : '((unix_timestamp() - unix_timestamp(posts.created_at)) / 3600.0)';
+
+        $query->orderByRaw('('.$engagement.') / (1.0 + '.$ageHours.' / 24.0) desc');
     }
 
     public function explore(Request $request, ExploreRanker $ranker): JsonResponse
@@ -182,6 +234,13 @@ class SocialController extends Controller
     public function destroy(Request $request, Post $post): JsonResponse
     {
         abort_unless($post->user_id === $request->user()->id, 403);
+
+        if ($post->type === 'repost') {
+            $post->delete();
+
+            return response()->json(['message' => 'پست حذف شد.']);
+        }
+
         $post->forceFill(['removed_at' => now(), 'hidden_at' => now()])->save();
 
         return response()->json(['message' => 'پست حذف شد.']);
@@ -238,25 +297,68 @@ class SocialController extends Controller
 
     public function repost(Request $request, Post $post): JsonResponse
     {
-        $this->visible($post, $request->user());
-        abort_unless(Membership::isActiveMember($request->user()), 403, 'بازنشر برای این حساب فعال نیست.');
+        $viewer = $request->user();
+        $this->visible($post, $viewer);
+        abort_unless(Membership::isActiveMember($viewer), 403, 'بازنشر برای این حساب فعال نیست.');
         $data = $request->validate(['body' => ['nullable', 'string', 'max:1000']]);
         $original = $post->repost_of_id ? $post->original : $post;
 
-        $repost = $request->user()->posts()->create([
-            'type' => 'repost',
-            'body' => $data['body'] ?? null,
-            'repost_of_id' => $original->id,
-            'audience' => $original->audience,
-        ]);
+        $existing = Post::query()
+            ->where('user_id', $viewer->id)
+            ->where('repost_of_id', $original->id)
+            ->first();
 
-        if ($original->user_id !== $request->user()->id) {
-            Alerts::send($original->author, 'repost', 'بازنشر', $request->user()->name.' پست شما را بازنشر کرد.', '/posts/'.$repost->id);
+        if ($existing && ! $existing->removed_at && ! $existing->hidden_at) {
+            abort(409, 'قبلاً این پست را بازنشر کرده‌اید.');
+        }
+
+        try {
+            $repost = DB::transaction(function () use ($viewer, $data, $original, $existing) {
+                if ($existing) {
+                    $existing->delete();
+                }
+
+                return $viewer->posts()->create([
+                    'type' => 'repost',
+                    'body' => $data['body'] ?? null,
+                    'repost_of_id' => $original->id,
+                    'audience' => $original->audience,
+                ]);
+            });
+        } catch (UniqueConstraintViolationException) {
+            abort(409, 'قبلاً این پست را بازنشر کرده‌اید.');
+        }
+
+        if ($original->user_id !== $viewer->id) {
+            Alerts::send($original->author, 'repost', 'بازنشر', $viewer->name.' پست شما را بازنشر کرد.', '/posts/'.$repost->id);
         }
 
         $repost->load(['author', 'media', 'hashtags', 'original.author', 'original.media', 'original.hashtags'])->loadCount(['reactions', 'comments', 'reposts']);
 
-        return response()->json(['data' => Present::post($repost, $request->user())], 201);
+        return response()->json(['data' => Present::post($repost, $viewer)], 201);
+    }
+
+    public function unrepost(Request $request, Post $post): JsonResponse
+    {
+        $viewer = $request->user();
+        $original = $post->repost_of_id ? $post->original : $post;
+
+        $repost = Post::query()
+            ->where('user_id', $viewer->id)
+            ->where('repost_of_id', $original->id)
+            ->whereNull('removed_at')
+            ->whereNull('hidden_at')
+            ->first();
+
+        if (! $repost) {
+            abort(404, 'بازنشیری برای لغو پیدا نشد.');
+        }
+
+        $repost->delete();
+
+        $original->refresh()->load(['author', 'media', 'hashtags'])->loadCount(['reactions', 'comments', 'reposts']);
+
+        return response()->json(['data' => Present::post($original, $viewer)]);
     }
 
     public function bookmark(Request $request, Post $post): JsonResponse
@@ -292,8 +394,10 @@ class SocialController extends Controller
     {
         $viewer = $request->user();
         $hidden = Present::hiddenIds($viewer);
+        $authors = $viewer->following()->pluck('users.id')->push($viewer->id)->all();
         $stories = Story::query()
             ->where('expires_at', '>', now())
+            ->whereIn('user_id', $authors)
             ->when($hidden !== [], fn ($query) => $query->whereNotIn('user_id', $hidden))
             ->with('author')
             ->withExists(['views as seen' => fn ($query) => $query->where('user_id', $viewer->id)])
@@ -336,7 +440,15 @@ class SocialController extends Controller
 
     public function viewStory(Request $request, Story $story): JsonResponse
     {
+        $viewer = $request->user();
         abort_if($story->expires_at->isPast(), 404);
+
+        if ($story->user_id !== $viewer->id) {
+            $follows = $viewer->following()->where('users.id', $story->user_id)->exists();
+            $blocked = in_array($story->user_id, Present::hiddenIds($viewer), true);
+            abort_unless($follows && ! $blocked, 404);
+        }
+
         StoryView::query()->updateOrCreate(
             ['story_id' => $story->id, 'user_id' => $request->user()->id],
             ['viewed_at' => now()],

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useNavigationType, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { api, assetUrl } from '../api'
 import { useAuth } from '../auth'
@@ -32,10 +32,23 @@ import { Brand, Icon } from '../icons'
 import { readCache, writeCache } from '../cache'
 import { buildStoryTiles, mergeStoryLists, myStories } from '../stories'
 import { StoryStudio } from '../story-studio'
+import {
+  FEED_FRESH_MS,
+  feedKey,
+  feedUrl,
+  hasMemoryFeed,
+  homePrefs,
+  invalidateFeeds,
+  readFeed,
+  writeFeed,
+} from '../feed-store'
 
 const communitiesKey = 'tebyar-communities'
-const feedMemory: { suggested?: Post[]; following?: Post[]; stories?: Story[] } = {}
 const storiesKey = 'tebyar-stories'
+const storyMemory: { rows?: Story[] } = {}
+
+type FeedTab = import('../feed-store').FeedTab
+type FeedSort = import('../feed-store').FeedSort
 
 function activeStories(rows: Story[]): Story[] {
   const now = Date.now()
@@ -47,12 +60,12 @@ function activeStories(rows: Story[]): Story[] {
 }
 
 function readStories(): Story[] {
-  if (feedMemory.stories) return activeStories(feedMemory.stories)
+  if (storyMemory.rows) return activeStories(storyMemory.rows)
   try {
     const raw = sessionStorage.getItem(storiesKey)
     if (!raw) return []
     const rows = activeStories(JSON.parse(raw) as Story[])
-    feedMemory.stories = rows
+    storyMemory.rows = rows
     return rows
   } catch {
     return []
@@ -61,26 +74,8 @@ function readStories(): Story[] {
 
 function writeStories(rows: Story[]) {
   const active = activeStories(rows)
-  feedMemory.stories = active
+  storyMemory.rows = active
   sessionStorage.setItem(storiesKey, JSON.stringify(active))
-}
-
-function readPosts(tab: 'suggested' | 'following'): Post[] | null {
-  if (feedMemory[tab]) return feedMemory[tab]
-  try {
-    const raw = sessionStorage.getItem(`tebyar-feed-${tab}`)
-    if (!raw) return null
-    const posts = JSON.parse(raw) as Post[]
-    feedMemory[tab] = posts
-    return posts
-  } catch {
-    return null
-  }
-}
-
-function writePosts(tab: 'suggested' | 'following', posts: Post[]) {
-  feedMemory[tab] = posts
-  sessionStorage.setItem(`tebyar-feed-${tab}`, JSON.stringify(posts))
 }
 
 function useInboxBadges() {
@@ -263,11 +258,16 @@ function StoryReel({
 }
 
 export function Home() {
-  const [tab, setTab] = useState<'suggested' | 'following'>('suggested')
-  const [posts, setPosts] = useState<Post[]>(() => readPosts('suggested') ?? [])
+  const bootKey = feedKey(homePrefs.tab, homePrefs.sort)
+  const [tab, setTab] = useState<FeedTab>(homePrefs.tab)
+  const [sort, setSort] = useState<FeedSort>(homePrefs.sort)
+  const key = feedKey(tab, sort)
+  const [posts, setPosts] = useState<Post[]>(() => readFeed(bootKey)?.posts ?? [])
+  const [nextPage, setNextPage] = useState<number | null>(() => readFeed(bootKey)?.nextPage ?? null)
   const [stories, setStories] = useState<Story[]>(readStories)
   const [storiesLoaded, setStoriesLoaded] = useState(() => readStories().length > 0)
-  const [loading, setLoading] = useState(() => readPosts('suggested') == null)
+  const [loading, setLoading] = useState(() => readFeed(bootKey) == null)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
   const [reel, setReel] = useState<{ groups: Story[][]; group: number; index: number } | null>(null)
   const [storyUploading, setStoryUploading] = useState(false)
@@ -279,22 +279,63 @@ export function Home() {
   const badges = useInboxBadges()
   const mine = myStories(stories, user)
   const feedGen = useRef(0)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const nextPageRef = useRef(nextPage)
+  nextPageRef.current = nextPage
+  const loadingMoreRef = useRef(false)
+  const navType = useNavigationType()
+  const bootKeyRef = useRef(key)
+  const restoreTargetRef = useRef(0)
+
+  const applyPosts = (updater: (list: Post[]) => Post[]) => {
+    setPosts((list) => {
+      const next = updater(list)
+      writeFeed(key, { posts: next, nextPage: nextPageRef.current })
+      return next
+    })
+  }
+
+  const changeTab = (next: FeedTab) => {
+    homePrefs.tab = next
+    localStorage.setItem('tebyar-feed-tab', next)
+    setTab(next)
+  }
+
+  const changeSort = (next: FeedSort) => {
+    homePrefs.sort = next
+    localStorage.setItem('tebyar-feed-sort', next)
+    setSort(next)
+  }
 
   useEffect(() => {
     let gone = false
     const gen = ++feedGen.current
-    const cached = readPosts(tab)
+    const memHit = hasMemoryFeed(key)
+    const cached = readFeed(key)
+    const popRestore = key === bootKeyRef.current && navType === 'POP' && memHit
+    const fresh = cached != null && Date.now() - cached.fetchedAt < FEED_FRESH_MS
+    const keepCache = popRestore || fresh
+    restoreTargetRef.current = keepCache && cached ? cached.scrollTop : 0
+
     if (cached) {
-      setPosts(cached)
+      setPosts(cached.posts)
+      setNextPage(cached.nextPage)
       setLoading(false)
     } else {
       setPosts([])
+      setNextPage(null)
       setLoading(true)
     }
-    api<{ data: Post[] }>(`/feed?tab=${tab}`).then((feed) => {
+
+    if (keepCache) return () => { gone = true }
+
+    api<{ data: Post[]; next_page: number | null }>(feedUrl(tab, sort, 1)).then((feed) => {
       if (gone || gen !== feedGen.current) return
       setPosts(feed.data)
-      writePosts(tab, feed.data)
+      setNextPage(feed.next_page)
+      writeFeed(key, { posts: feed.data, nextPage: feed.next_page, scrollTop: 0 })
+      scrollRef.current?.scrollTo({ top: 0 })
       setError('')
     }).catch((reason) => {
       if (!gone && !cached) setError(errText(reason))
@@ -302,7 +343,93 @@ export function Home() {
       if (!gone) setLoading(false)
     })
     return () => { gone = true }
-  }, [tab])
+  }, [key])
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return undefined
+
+    const target = restoreTargetRef.current
+    if (target > 0) {
+      let stopped = false
+      const stop = () => { stopped = true }
+      el.addEventListener('wheel', stop, { once: true })
+      el.addEventListener('touchstart', stop, { once: true })
+      let frames = 0
+      const timers: number[] = []
+      const tick = () => {
+        if (stopped) return
+        el.scrollTop = target
+        frames += 1
+        if (frames < 4) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+      for (const delay of [200, 500, 900]) {
+        timers.push(window.setTimeout(() => { if (!stopped) el.scrollTop = target }, delay))
+      }
+      return () => {
+        stopped = true
+        el.removeEventListener('wheel', stop)
+        el.removeEventListener('touchstart', stop)
+        timers.forEach((timer) => window.clearTimeout(timer))
+      }
+    }
+    el.scrollTop = 0
+    return undefined
+  }, [key])
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return undefined
+    let ticking = false
+    const save = () => {
+      const entry = readFeed(key)
+      if (entry) entry.scrollTop = el.scrollTop
+    }
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        ticking = false
+        save()
+      })
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      el.removeEventListener('scroll', onScroll)
+      const entry = readFeed(key)
+      if (entry) writeFeed(key, { posts: entry.posts })
+    }
+  }, [key])
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    const root = scrollRef.current
+    if (!sentinel || !root) return undefined
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      const next = nextPageRef.current
+      if (!next || loadingMoreRef.current) return
+      loadingMoreRef.current = true
+      setLoadingMore(true)
+      const gen = feedGen.current
+      api<{ data: Post[]; next_page: number | null }>(feedUrl(tab, sort, next)).then((feed) => {
+        if (gen !== feedGen.current) return
+        setPosts((list) => {
+          const seen = new Set(list.map((post) => post.id))
+          const merged = [...list, ...feed.data.filter((post) => !seen.has(post.id))]
+          writeFeed(key, { posts: merged, nextPage: feed.next_page })
+          return merged
+        })
+        setNextPage(feed.next_page)
+      }).catch(() => undefined).finally(() => {
+        loadingMoreRef.current = false
+        setLoadingMore(false)
+      })
+    }, { root, rootMargin: '600px 0px' })
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [key, tab, sort])
 
   useEffect(() => {
     let gone = false
@@ -394,7 +521,7 @@ export function Home() {
           </Link>
         </div>
       </header>
-      <div className="screen-body">
+      <div className="screen-body" ref={scrollRef}>
         <div className="stories" dir="rtl" aria-label="استوری‌ها">
           {(user?.permissions?.story ?? true) && (
           <div className={`story story-own${ownCover ? ' has-story' : ''}${mineUnseen ? ' is-unseen' : ownCover ? ' is-seen' : ''}${storyUploading ? ' is-uploading' : ''}`}>
@@ -446,12 +573,32 @@ export function Home() {
           layoutId="home-feed-tab"
           ariaLabel="فیلتر فید"
           value={tab}
-          onChange={setTab}
+          onChange={changeTab}
           options={[
             { value: 'suggested', label: 'برای شما' },
             { value: 'following', label: 'دنبال‌شوندگان' },
           ]}
         />
+
+        <div className="feed-filters" role="tablist" aria-label="مرتب‌سازی فید">
+          {([
+            { value: 'smart' as const, label: 'پیشنهادی' },
+            { value: 'latest' as const, label: 'جدیدترین' },
+            { value: 'views' as const, label: 'پربازدید' },
+            { value: 'hot' as const, label: 'داغ‌ترین' },
+          ]).map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="tab"
+              aria-selected={sort === option.value}
+              className={sort === option.value ? 'chip filter-chip is-on' : 'chip filter-chip'}
+              onClick={() => changeSort(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
 
         {loading && posts.length === 0 && <Skel />}
         {error && <div className="banner banner-danger" style={{ margin: '0 14px 12px' }}>{error}</div>}
@@ -471,18 +618,16 @@ export function Home() {
               post={post}
               variant={tab === 'following' ? 'following' : 'featured'}
               onComment={() => setCommentId(post.id)}
-              onChange={(next) => setPosts((list) => list.map((item) => item.id === next.id ? next : item))}
+              onChange={(next) => applyPosts((list) => list.map((item) => item.id === next.id ? next : item))}
               onRemove={() => {
                 feedGen.current += 1
-                setPosts((list) => {
-                  const next = list.filter((item) => item.id !== post.id)
-                  writePosts(tab, next)
-                  return next
-                })
+                applyPosts((list) => list.filter((item) => item.id !== post.id))
               }}
             />
           ))}
         </div>
+        <div ref={sentinelRef} className="feed-sentinel" aria-hidden="true" />
+        {loadingMore && <div className="feed-loading-more">در حال بارگذاری پست‌های بیشتر…</div>}
       </div>
 
       {reel && (
@@ -528,11 +673,7 @@ export function Home() {
         postId={commentId}
         open={commentId != null}
         onClose={() => setCommentId(null)}
-        onChange={(next) => setPosts((list) => {
-          const updated = list.map((item) => item.id === next.id ? next : item)
-          writePosts(tab, updated)
-          return updated
-        })}
+        onChange={(next) => applyPosts((list) => list.map((item) => item.id === next.id ? next : item))}
       />
     </>
   )
@@ -574,6 +715,7 @@ export function Compose() {
         audience.forEach((key) => form.append('audience[]', key))
       }
       const created = await api<{ data: Post }>('/posts', { method: 'POST', body: form })
+      invalidateFeeds()
       void refresh()
       toast.show('پست شما منتشر شد', 'success')
       navigate(`/posts/${created.data.id}`)

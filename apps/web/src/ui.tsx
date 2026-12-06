@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { api, assetUrl, when } from './api'
+import { removePostFromFeeds } from './feed-store'
 import { useImpression, type ImpressionSource } from './impressions'
 import type { AudienceGroup, Post, UserCard } from './types'
 import { Brand, Icon } from './icons'
@@ -770,7 +771,6 @@ export function PostCard({
   const navigate = useNavigate()
   const toast = useToast()
   const [saved, setSaved] = useState(post.bookmarked)
-  const [reposted, setReposted] = useState(false)
   const [burst, setBurst] = useState(false)
   const lastTap = useRef(0)
   const impressionRef = useImpression(post.id, impressionSource, !detail && !flush && !post.author.is_self)
@@ -971,15 +971,18 @@ export function PostCard({
             )}
           <motion.button
             whileTap={{ scale: 0.88 }}
-            className={reposted ? 'react share is-on' : 'react share'}
+            className={post.reposted ? 'react share is-on' : 'react share'}
             type="button"
-            onClick={() => void api(`/posts/${post.id}/repost`, { method: 'POST', body: JSON.stringify({}) })
-              .then(() => {
-                setReposted(true)
-                onChange({ ...post, reposts_count: post.reposts_count + 1 })
-                toast.show('بازنشر شد', 'success')
-              })
-              .catch((reason) => toast.show(errText(reason), 'error'))}
+            aria-pressed={post.reposted}
+            onClick={() => {
+              const undo = post.reposted
+              void api<{ data: Post }>(`/posts/${post.id}/repost`, { method: undo ? 'DELETE' : 'POST', body: undo ? undefined : JSON.stringify({}) })
+                .then((payload) => {
+                  onChange({ ...post, reposts_count: payload.data.reposts_count, reposted: payload.data.reposted })
+                  toast.show(undo ? 'بازنشر لغو شد' : 'بازنشر شد', undo ? 'info' : 'success')
+                })
+                .catch((reason) => toast.show(errText(reason), 'error'))
+            }}
           >
             <Icon name="repost" /> {fa.format(post.reposts_count)}
           </motion.button>
@@ -1039,6 +1042,7 @@ export function PostOwnerActions({
           setBusy(true)
           void api(`/posts/${post.id}`, { method: 'DELETE' })
             .then(() => {
+              removePostFromFeeds(post.id)
               setConfirmDelete(false)
               toast.show('پست حذف شد', 'info')
               onRemove?.()

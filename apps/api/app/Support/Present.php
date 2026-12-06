@@ -159,13 +159,14 @@ class Present
             ])->values(),
             'reactions_count' => $post->reactions_count ?? $post->reactions()->count(),
             'comments_count' => $post->comments_count ?? $post->comments()->whereNull('hidden_at')->count(),
-            'reposts_count' => $post->reposts_count ?? $post->reposts()->visible()->count(),
+            'reposts_count' => self::repostsCount($post),
             'reacted' => $post->offsetExists('reacted')
                 ? (bool) $post->getAttribute('reacted')
                 : $post->reactions()->where('user_id', $viewer->id)->exists(),
             'bookmarked' => $post->offsetExists('bookmarked')
                 ? (bool) $post->getAttribute('bookmarked')
                 : $post->bookmarks()->where('user_id', $viewer->id)->exists(),
+            'reposted' => self::repostedState($post, $viewer),
             'is_demo' => (bool) $post->is_demo,
             'audience' => $post->audience,
             'audience_labels' => self::audienceLabels($post->audience),
@@ -186,6 +187,30 @@ class Present
         }
 
         return $card;
+    }
+
+    private static function repostsCount(Post $post): int
+    {
+        if ($post->repost_of_id) {
+            $original = $post->relationLoaded('original') ? $post->original : null;
+
+            return $original !== null ? $original->reposts()->count() : 0;
+        }
+
+        return $post->reposts_count ?? $post->reposts()->count();
+    }
+
+    private static function repostedState(Post $post, User $viewer): bool
+    {
+        if ($post->repost_of_id) {
+            $original = $post->relationLoaded('original') ? $post->original : null;
+
+            return $original !== null && $original->reposts()->where('user_id', $viewer->id)->exists();
+        }
+
+        return $post->offsetExists('reposted')
+            ? (bool) $post->getAttribute('reposted')
+            : $post->reposts()->where('user_id', $viewer->id)->exists();
     }
 
     public static function comment(Comment $comment, User $viewer): array
@@ -406,16 +431,9 @@ class Present
         ];
     }
 
-    /** @var array<int, array<int, int>> */
-    private static array $hiddenCache = [];
-
     public static function hiddenIds(User $viewer): array
     {
-        if (isset(self::$hiddenCache[$viewer->id])) {
-            return self::$hiddenCache[$viewer->id];
-        }
-
-        return self::$hiddenCache[$viewer->id] = Block::query()
+        return Block::query()
             ->where('blocker_id', $viewer->id)
             ->orWhere('blocked_id', $viewer->id)
             ->get(['blocker_id', 'blocked_id'])

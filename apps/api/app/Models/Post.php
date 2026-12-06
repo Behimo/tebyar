@@ -51,7 +51,9 @@ class Post extends Model
 
     public function reposts(): HasMany
     {
-        return $this->hasMany(Post::class, 'repost_of_id');
+        return $this->hasMany(Post::class, 'repost_of_id')
+            ->whereNull('hidden_at')
+            ->whereNull('removed_at');
     }
 
     public function original(): BelongsTo
@@ -107,6 +109,7 @@ class Post extends Model
         return $query->withExists([
             'reactions as reacted' => fn ($inner) => $inner->where('user_id', $viewer->id),
             'bookmarks as bookmarked' => fn ($inner) => $inner->where('user_id', $viewer->id),
+            'reposts as reposted' => fn ($inner) => $inner->where('user_id', $viewer->id),
         ]);
     }
 }

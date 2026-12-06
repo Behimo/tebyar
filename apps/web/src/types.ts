@@ -119,6 +119,7 @@ export type Post = {
   reposts_count: number
   reacted: boolean
   bookmarked: boolean
+  reposted: boolean
   is_demo: boolean
   audience?: string[] | null
   audience_labels?: string[]

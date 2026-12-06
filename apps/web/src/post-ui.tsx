@@ -252,7 +252,7 @@ function IgPostToolbar({
           <Icon name="comment" filled={false} />
           {post.comments_count > 0 && <span>{faCount.format(post.comments_count)}</span>}
         </button>
-        <motion.button whileTap={{ scale: 0.88 }} className="ig-act" type="button" onClick={onRepost} aria-label="بازنشر">
+        <motion.button whileTap={{ scale: 0.88 }} className={post.reposted ? 'ig-act repost is-on' : 'ig-act repost'} type="button" onClick={onRepost} aria-label="بازنشر" aria-pressed={post.reposted}>
           <Icon name="repost" />
           {post.reposts_count > 0 && <span>{faCount.format(post.reposts_count)}</span>}
         </motion.button>
@@ -308,10 +308,11 @@ export function InstagramPostDetail({
   }
 
   const repost = () => {
-    void api(`/posts/${post.id}/repost`, { method: 'POST', body: JSON.stringify({}) })
-      .then(() => {
-        onChange({ ...post, reposts_count: post.reposts_count + 1 })
-        toast.show('بازنشر شد', 'success')
+    const undo = post.reposted
+    void api<{ data: Post }>(`/posts/${post.id}/repost`, { method: undo ? 'DELETE' : 'POST', body: undo ? undefined : JSON.stringify({}) })
+      .then((payload) => {
+        onChange({ ...post, reposts_count: payload.data.reposts_count, reposted: payload.data.reposted })
+        toast.show(undo ? 'بازنشر لغو شد' : 'بازنشر شد', undo ? 'info' : 'success')
       })
       .catch((reason) => toast.show(errText(reason), 'error'))
   }

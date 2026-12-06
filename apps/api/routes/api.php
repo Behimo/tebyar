@@ -39,6 +39,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('posts/{post}/reactions', [SocialController::class, 'unreact']);
             Route::post('posts/{post}/comments', [SocialController::class, 'comment'])->middleware('throttle:writes');
             Route::post('posts/{post}/repost', [SocialController::class, 'repost'])->middleware('throttle:writes');
+            Route::delete('posts/{post}/repost', [SocialController::class, 'unrepost']);
             Route::post('posts/{post}/bookmark', [SocialController::class, 'bookmark']);
             Route::delete('posts/{post}/bookmark', [SocialController::class, 'unbookmark']);
             Route::get('bookmarks', [SocialController::class, 'bookmarks']);
