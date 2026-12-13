@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 class AppSettings
 {
-    private const CACHE_KEY = 'tebyar.app_settings.all';
+    private const CACHE_KEY = 'tebmoon.app_settings.all';
 
     /** @return array<string, mixed> */
     public static function all(): array
@@ -61,13 +61,13 @@ class AppSettings
 
     public static function limitsEnabled(): bool
     {
-        return (bool) self::get('limits_enabled', config('tebyar.limits_enabled', true));
+        return (bool) self::get('limits_enabled', config('tebmoon.limits_enabled', true));
     }
 
     /** @return array<string, int> */
     public static function freeQuotas(): array
     {
-        $defaults = config('tebyar.free_quotas', []);
+        $defaults = config('tebmoon.free_quotas', []);
         $stored = self::get('free_quotas', []);
 
         if (! is_array($stored)) {
@@ -86,7 +86,7 @@ class AppSettings
     public static function proPlans(): array
     {
         $stored = self::get('pro_plans');
-        $raw = is_array($stored) && $stored !== [] ? $stored : config('tebyar.pro_plans', []);
+        $raw = is_array($stored) && $stored !== [] ? $stored : config('tebmoon.pro_plans', []);
 
         return collect($raw)
             ->filter(fn ($row) => is_array($row) && ! empty($row['title']))
@@ -107,7 +107,7 @@ class AppSettings
 
     public static function proPaymentNote(): string
     {
-        $note = self::get('pro_payment_note', config('tebyar.pro_payment_note', ''));
+        $note = self::get('pro_payment_note', config('tebmoon.pro_payment_note', ''));
 
         return is_string($note) ? $note : '';
     }

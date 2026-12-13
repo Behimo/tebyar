@@ -42,7 +42,7 @@ class SubscriptionController extends Controller
 
         return response()->json([
             'data' => $this->format($subscription),
-            'message' => 'درخواست ارتقا به طبیار پرو ثبت شد و پس از بررسی فعال می‌شود.',
+            'message' => 'درخواست ارتقا به طبمون پرو ثبت شد و پس از بررسی فعال می‌شود.',
         ], 201);
     }
 

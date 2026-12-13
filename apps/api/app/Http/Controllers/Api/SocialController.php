@@ -418,7 +418,7 @@ class SocialController extends Controller
 
         $story = $request->user()->stories()->create([
             'path' => MediaStore::storePublic($request->file('media'), 'stories', $request->user()->id),
-            'expires_at' => now()->addHours(config('tebyar.story_hours')),
+            'expires_at' => now()->addHours(config('tebmoon.story_hours')),
         ]);
         $story->load('author');
 

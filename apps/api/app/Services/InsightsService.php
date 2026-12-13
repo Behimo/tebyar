@@ -98,7 +98,7 @@ class InsightsService
 
         if ($range > 7 && ! $isPro) {
             throw new HttpResponseException(response()->json([
-                'message' => 'مشاهده آمار ۳۰ و ۹۰ روزه مخصوص اشتراک طبیار پرو است.',
+                'message' => 'مشاهده آمار ۳۰ و ۹۰ روزه مخصوص اشتراک طبمون پرو است.',
                 'code' => 'upgrade_required',
             ], 402));
         }
@@ -147,7 +147,7 @@ class InsightsService
 
         if (! Membership::isPro($viewer)) {
             throw new HttpResponseException(response()->json([
-                'message' => 'آمار اختصاصی هر پست مخصوص اشتراک طبیار پرو است.',
+                'message' => 'آمار اختصاصی هر پست مخصوص اشتراک طبمون پرو است.',
                 'code' => 'upgrade_required',
             ], 402));
         }

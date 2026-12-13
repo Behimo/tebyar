@@ -45,8 +45,8 @@ import {
   writeFeed,
 } from '../feed-store'
 
-const communitiesKey = 'tebyar-communities'
-const storiesKey = 'tebyar-stories'
+const communitiesKey = 'tebmoon-communities'
+const storiesKey = 'tebmoon-stories'
 const storyMemory: { rows?: Story[] } = {}
 
 type FeedTab = import('../feed-store').FeedTab
@@ -88,13 +88,13 @@ function useInboxBadges() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (canMessage) {
-        const cachedConvs = readCache<Conversation[]>('tebyar-conversations')
+        const cachedConvs = readCache<Conversation[]>('tebmoon-conversations')
         if (cachedConvs) {
           setMessages(cachedConvs.filter((item) => item.unread).length)
         } else {
           void api<{ data: Conversation[] }>('/conversations')
             .then((payload) => {
-              writeCache('tebyar-conversations', payload.data)
+              writeCache('tebmoon-conversations', payload.data)
               setMessages(payload.data.filter((item) => item.unread).length)
             })
             .catch(() => undefined)
@@ -300,13 +300,13 @@ export function Home() {
 
   const changeTab = (next: FeedTab) => {
     homePrefs.tab = next
-    localStorage.setItem('tebyar-feed-tab', next)
+    localStorage.setItem('tebmoon-feed-tab', next)
     setTab(next)
   }
 
   const changeSort = (next: FeedSort) => {
     homePrefs.sort = next
-    localStorage.setItem('tebyar-feed-sort', next)
+    localStorage.setItem('tebmoon-feed-sort', next)
     setSort(next)
   }
 

@@ -13,10 +13,10 @@ import { Avatar, Button, ConfirmSheet, Empty, Field, GlassSelect, ListSkel, Shee
 import { PostGrid, PostViewer } from '../post-ui'
 import { realtime } from '../realtime'
 
-const conversationsKey = 'tebyar-conversations'
+const conversationsKey = 'tebmoon-conversations'
 
 function chatKey(id: string) {
-  return `tebyar-chat-${id}`
+  return `tebmoon-chat-${id}`
 }
 
 const entryLabels: Record<string, string> = {
@@ -1028,7 +1028,7 @@ export function EditProfile() {
   )
 }
 
-const exploreKey = 'tebyar-explore'
+const exploreKey = 'tebmoon-explore'
 
 type ExploreFeedResponse = {
   data: Post[]

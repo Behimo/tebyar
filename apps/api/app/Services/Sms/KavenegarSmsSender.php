@@ -10,7 +10,7 @@ class KavenegarSmsSender implements SmsSender
 {
     public function send(string $phone, string $message): void
     {
-        $key = config('tebyar.kavenegar_key');
+        $key = config('tebmoon.kavenegar_key');
 
         if (! $key) {
             throw new RuntimeException('کلید کاوه‌نگار تنظیم نشده است.');
@@ -18,7 +18,7 @@ class KavenegarSmsSender implements SmsSender
 
         $response = Http::timeout(10)->get('https://api.kavenegar.com/v1/'.$key.'/sms/send.json', [
             'receptor' => $phone,
-            'sender' => config('tebyar.kavenegar_sender'),
+            'sender' => config('tebmoon.kavenegar_sender'),
             'message' => $message,
         ]);
 

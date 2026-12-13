@@ -20,13 +20,13 @@ use App\Models\VacancyApplication;
 use App\Notifications\UserAlert;
 use Illuminate\Database\Seeder;
 
-class TebyarSeeder extends Seeder
+class TebmoonSeeder extends Seeder
 {
     public function run(): void
     {
         $admin = $this->person([
-            'name' => 'مدیر طبیار',
-            'email' => 'admin@tebyar.test',
+            'name' => 'مدیر طبمون',
+            'email' => 'admin@tebmoon.test',
             'phone' => '09120000001',
             'slug' => 'admin',
             'role' => 'general',
@@ -38,8 +38,8 @@ class TebyarSeeder extends Seeder
         ]);
 
         $this->person([
-            'name' => 'پشتیبان طبیار',
-            'email' => 'support@tebyar.test',
+            'name' => 'پشتیبان طبمون',
+            'email' => 'support@tebmoon.test',
             'phone' => '09120000002',
             'slug' => 'support',
             'role' => 'general',
@@ -52,7 +52,7 @@ class TebyarSeeder extends Seeder
 
         $this->person([
             'name' => 'ناظر محتوا',
-            'email' => 'moderator@tebyar.test',
+            'email' => 'moderator@tebmoon.test',
             'phone' => '09120000003',
             'slug' => 'moderator',
             'role' => 'general',
@@ -189,7 +189,7 @@ class TebyarSeeder extends Seeder
 
         $employer = $this->person([
             'name' => 'روابط علمی مرکز درمان تهران',
-            'email' => 'jobs@tebyar.test',
+            'email' => 'jobs@tebmoon.test',
             'phone' => '09121000031',
             'slug' => 'tehran-center',
             'role' => 'employer',
@@ -275,7 +275,7 @@ class TebyarSeeder extends Seeder
             $ahmadi->posts()->create([
                 'type' => 'link',
                 'is_demo' => true,
-                'link_url' => 'https://tebyar.test/articles/demo',
+                'link_url' => 'https://tebmoon.test/articles/demo',
                 'link_title' => 'یادداشت نمایشی: گفت‌وگوی صبحگاهی بخش داخلی',
                 'body' => 'لینک ساختگی برای نمایش کارت مقاله. محتوای بالینی واقعی نیست.',
             ]);
@@ -346,7 +346,7 @@ class TebyarSeeder extends Seeder
 
             $post->hashtags()->create(['name' => 'قلب']);
 
-            $admin->notify(new UserAlert('system', 'به طبیار خوش آمدید', 'این اعلان نمونه‌ای برای داشبورد است.', '/notifications'));
+            $admin->notify(new UserAlert('system', 'به طبمون خوش آمدید', 'این اعلان نمونه‌ای برای داشبورد است.', '/notifications'));
         }
 
         $this->seedRichDemo(
@@ -544,7 +544,7 @@ class TebyarSeeder extends Seeder
                 'starts_at' => now()->subDays(10),
                 'ends_at' => $rezaei->pro_until,
                 'handled_by' => $admin->id,
-                'note' => 'اشتراک دمو طبیار پرو',
+                'note' => 'اشتراک دمو طبمون پرو',
             ]);
         }
 
@@ -609,7 +609,7 @@ class TebyarSeeder extends Seeder
         $phone = $attributes['phone'];
 
         return User::query()->updateOrCreate(['phone' => $phone], array_merge([
-            'email' => $phone.'@members.tebyar.invalid',
+            'email' => $phone.'@members.tebmoon.invalid',
             'password' => 'password',
             'account_status' => 'verified',
             'is_demo' => true,

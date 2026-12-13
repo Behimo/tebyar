@@ -9,7 +9,7 @@ class Dashboard extends BaseDashboard
 {
     protected static ?string $navigationLabel = 'داشبورد';
 
-    protected static ?string $title = 'داشبورد مدیریت طبیار';
+    protected static ?string $title = 'داشبورد مدیریت طبمون';
 
     public function getColumns(): int|array
     {

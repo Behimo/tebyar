@@ -1,7 +1,7 @@
-# بیلد پروداکشن طبیار برای vileo.ir — خروجی وب داخل public لاراول + APK دیباگ (Windows)
+# بیلد پروداکشن طبمون برای tebmoon.ir — خروجی وب داخل public لاراول + APK دیباگ (Windows)
 # وب و API هر دو روی یک دامنه هستند؛ بعد از این اسکریپت، apps/api را با runflare deploy منتقل کنید.
 param(
-  [string]$ApiUrl = "https://vileo.ir",
+  [string]$ApiUrl = "https://tebmoon.ir",
   [switch]$SkipApk
 )
 
@@ -63,7 +63,7 @@ if (-not $SkipApk) {
   }
 
   $apk = Join-Path $web "android\app\build\outputs\apk\debug\app-debug.apk"
-  $out = Join-Path $root "release\tebyar-debug.apk"
+  $out = Join-Path $root "release\tebmoon-debug.apk"
   New-Item -ItemType Directory -Force -Path (Join-Path $root "release") | Out-Null
   Copy-Item $apk $out -Force
   Write-Host "APK: $out"

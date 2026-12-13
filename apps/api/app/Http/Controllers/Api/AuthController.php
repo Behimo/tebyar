@@ -44,14 +44,14 @@ class AuthController extends Controller
 
         $user = User::query()->firstOrCreate(
             ['phone' => $phone],
-            ['name' => 'عضو طبیار', 'account_status' => 'pending_review'],
+            ['name' => 'عضو طبمون', 'account_status' => 'pending_review'],
         );
 
         if (in_array($user->account_status, ['suspended', 'revoked'], true)) {
             return response()->json(['message' => 'این حساب '.$user->statusLabel().' است.'], 403);
         }
 
-        $token = $user->createToken('tebyar')->plainTextToken;
+        $token = $user->createToken('tebmoon')->plainTextToken;
 
         return response()->json([
             'token' => $token,

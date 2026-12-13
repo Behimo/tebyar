@@ -1,4 +1,4 @@
-# طبیار
+# طبمون
 
 شبکه اجتماعی پزشکان، رزیدنت‌ها و دانشجویان پزشکی. بک‌اند لاراول و یک رابط راست‌چین که هم وب/PWA است و هم با Capacitor به اندروید می‌رود.
 
@@ -35,9 +35,9 @@ npm run dev
 
 | نقش | ایمیل | رمز | توضیح |
 |-----|-------|-----|--------|
-| ادمین | `admin@tebyar.test` | `password` | تأیید هویت، کاربران، گزارش‌ها، آگهی‌ها |
-| پشتیبان | `support@tebyar.test` | `password` | تیکت پشتیبانی |
-| ناظر | `moderator@tebyar.test` | `password` | گزارش‌ها و محتوا |
+| ادمین | `admin@tebmoon.test` | `password` | تأیید هویت، کاربران، گزارش‌ها، آگهی‌ها |
+| پشتیبان | `support@tebmoon.test` | `password` | تیکت پشتیبانی |
+| ناظر | `moderator@tebmoon.test` | `password` | گزارش‌ها و محتوا |
 
 ### ورود اپ (OTP)
 
@@ -74,6 +74,9 @@ php artisan queue:work
 در پروداکشن (رانفلر) این متغیرها را در پنل بگذارید:
 
 ```
+APP_URL=https://tebmoon.ir
+ASSET_URL=https://tebmoon.ir
+FRONTEND_URL=https://tebmoon.ir
 CACHE_STORE=redis
 SESSION_DRIVER=redis
 QUEUE_CONNECTION=redis

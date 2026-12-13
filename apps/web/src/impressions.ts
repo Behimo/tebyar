@@ -26,7 +26,7 @@ function flush(keepalive = false) {
   if (queue.length === 0) return
   const batch = queue.splice(0, 50)
   if (keepalive) {
-    const token = localStorage.getItem('tebyar_token')
+    const token = localStorage.getItem('tebmoon_token')
     const base = import.meta.env.VITE_API_URL || ''
     if (!token) return
     try {

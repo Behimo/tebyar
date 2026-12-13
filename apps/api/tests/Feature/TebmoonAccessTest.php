@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
-class TebyarAccessTest extends TestCase
+class TebmoonAccessTest extends TestCase
 {
     use RefreshDatabase;
 

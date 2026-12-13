@@ -175,12 +175,12 @@ export function LiquidGlassDefs() {
       aria-hidden="true"
     >
       <defs>
-        <filter id="tebyar-lg-circle" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <filter id="tebmoon-lg-circle" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
           <feImage result="dispMap" x={0} y={0} width={44} height={44} preserveAspectRatio="none" href={circleMap} />
           <feDisplacementMap in="SourceGraphic" in2="dispMap" scale={-16} xChannelSelector="R" yChannelSelector="G" />
         </filter>
         {pillMap && (
-          <filter id="tebyar-lg-pill" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
+          <filter id="tebmoon-lg-pill" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
             <feImage result="dispMap" x={0} y={0} width={280} height={46} preserveAspectRatio="none" href={pillMap} />
             <feDisplacementMap in="SourceGraphic" in2="dispMap" scale={-18} xChannelSelector="R" yChannelSelector="G" />
           </filter>
@@ -221,7 +221,7 @@ export function LiquidGlassSurface({
 }) {
   const ref = useRef<HTMLDivElement | null>(null)
   const rawId = useId()
-  const filterId = `tebyar-lg-${rawId.replace(/:/g, '')}`
+  const filterId = `tebmoon-lg-${rawId.replace(/:/g, '')}`
   const [size, setSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 })
 
   useEffect(() => {

@@ -210,7 +210,7 @@ class Membership
         $exempt = self::isQuotaExempt($user);
 
         if (self::isRestricted($user)) {
-            $limits = config('tebyar.restricted_daily_quotas', []);
+            $limits = config('tebmoon.restricted_daily_quotas', []);
             $usage = self::restrictedDailyUsageCounts($user);
             $items = [];
             foreach (self::RESTRICTED_DAILY_LABELS as $key => $label) {
@@ -301,7 +301,7 @@ class Membership
         }
 
         throw new HttpResponseException(response()->json([
-            'message' => 'سقف رایگان «'.$item['label'].'» پر شده است. برای ادامه، اشتراک طبیار پرو را فعال کنید.',
+            'message' => 'سقف رایگان «'.$item['label'].'» پر شده است. برای ادامه، اشتراک طبمون پرو را فعال کنید.',
             'code' => 'upgrade_required',
             'quota' => [
                 'key' => $item['key'],

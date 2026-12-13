@@ -13,7 +13,7 @@ type UpgradeDetail = {
 }
 
 export function openUpgradeSheet(detail?: UpgradeDetail) {
-  window.dispatchEvent(new CustomEvent('tebyar:upgrade', { detail }))
+  window.dispatchEvent(new CustomEvent('tebmoon:upgrade', { detail }))
 }
 
 export function QuotaHint({ quotaKey }: { quotaKey: QuotaKey }) {
@@ -71,8 +71,8 @@ export function UpgradeSheet() {
       setError('')
       setOpen(true)
     }
-    window.addEventListener('tebyar:upgrade', handler)
-    return () => window.removeEventListener('tebyar:upgrade', handler)
+    window.addEventListener('tebmoon:upgrade', handler)
+    return () => window.removeEventListener('tebmoon:upgrade', handler)
   }, [])
 
   useEffect(() => {
@@ -119,10 +119,10 @@ export function UpgradeSheet() {
     <Sheet open={open} onClose={() => setOpen(false)} front>
       <div className="stack">
         <div className="row" style={{ justifyContent: 'center', gap: 6 }}>
-          <span className="pro-badge"><Icon name="crown" filled /> طبیار پرو</span>
+          <span className="pro-badge"><Icon name="crown" filled /> طبمون پرو</span>
         </div>
         <h2 style={{ margin: '2px 0 4px' }}>
-          {overview?.is_pro || user.is_pro ? 'وضعیت اشتراک طبیار پرو' : 'ارتقا به اشتراک طبیار پرو'}
+          {overview?.is_pro || user.is_pro ? 'وضعیت اشتراک طبمون پرو' : 'ارتقا به اشتراک طبمون پرو'}
         </h2>
 
         {reason && (
@@ -179,7 +179,7 @@ export function UpgradeSheet() {
           <div className="banner banner-info" style={{ margin: 0 }}>
             <Icon name="clock" />
             <span>
-              درخواست «{overview.pending.plan}» ثبت شده و در انتظار بررسی و فعال‌سازی توسط تیم طبیار است.
+              درخواست «{overview.pending.plan}» ثبت شده و در انتظار بررسی و فعال‌سازی توسط تیم طبمون است.
             </span>
           </div>
         ) : overview && !overview.is_pro && (

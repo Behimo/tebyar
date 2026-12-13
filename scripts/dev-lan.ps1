@@ -12,7 +12,7 @@ $ip = (
 if (-not $ip) { $ip = "127.0.0.1" }
 
 Write-Host ""
-Write-Host "=== طبیار — حالت لایو روی گوشی ===" -ForegroundColor Cyan
+Write-Host "=== طبمون — حالت لایو روی گوشی ===" -ForegroundColor Cyan
 Write-Host "1) API (ترمینال جدا یا همین پنجره در پس‌زمینه):"
 Write-Host "   cd apps\api"
 Write-Host "   php artisan serve --host=0.0.0.0 --port=8000"

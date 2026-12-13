@@ -35,7 +35,7 @@ class ProtectedMediaTest extends TestCase
 
     public function test_chat_attachment_uses_x_accel_when_enabled(): void
     {
-        config(['tebyar.x_accel' => true]);
+        config(['tebmoon.x_accel' => true]);
         Storage::fake('local');
 
         [$sender, $peer] = User::factory()->count(2)->create();
@@ -69,7 +69,7 @@ class ProtectedMediaTest extends TestCase
 
     public function test_chat_attachment_is_forbidden_for_outsiders(): void
     {
-        config(['tebyar.x_accel' => true]);
+        config(['tebmoon.x_accel' => true]);
         Storage::fake('local');
 
         [$sender, $peer] = User::factory()->count(2)->create();
@@ -82,7 +82,7 @@ class ProtectedMediaTest extends TestCase
 
     public function test_chat_attachment_requires_authentication(): void
     {
-        config(['tebyar.x_accel' => true]);
+        config(['tebmoon.x_accel' => true]);
         Storage::fake('local');
 
         [$sender, $peer] = User::factory()->count(2)->create();
@@ -94,7 +94,7 @@ class ProtectedMediaTest extends TestCase
 
     public function test_resume_download_uses_x_accel_for_employer(): void
     {
-        config(['tebyar.x_accel' => true]);
+        config(['tebmoon.x_accel' => true]);
         Storage::fake('local');
         Storage::disk('local')->put('resumes/abc123.pdf', 'resume-contents');
 
@@ -133,7 +133,7 @@ class ProtectedMediaTest extends TestCase
 
     public function test_identity_document_uses_x_accel_for_admin(): void
     {
-        config(['tebyar.x_accel' => true]);
+        config(['tebmoon.x_accel' => true]);
         Storage::fake('identity');
         Storage::disk('identity')->put('members/doc1.jpg', 'identity-scan');
 
@@ -160,7 +160,7 @@ class ProtectedMediaTest extends TestCase
 
     public function test_public_media_uses_x_accel_when_enabled(): void
     {
-        config(['tebyar.x_accel' => true]);
+        config(['tebmoon.x_accel' => true]);
         Storage::fake('public');
         Storage::disk('public')->put('posts/1/video.mp4', 'video-bytes');
 

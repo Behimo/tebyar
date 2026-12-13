@@ -71,7 +71,7 @@ class SubscriptionService
             Alerts::send(
                 $user,
                 'pro',
-                'طبیار پرو فعال شد',
+                'طبمون پرو فعال شد',
                 'اشتراک «'.$subscription->plan.'» با موفقیت برای حساب شما فعال شد.',
                 '/settings',
             );

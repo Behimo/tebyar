@@ -26,7 +26,7 @@ if [ "${QUEUE_CONNECTION:-}" = "redis" ]; then
       elif command -v setpriv >/dev/null 2>&1; then
         setpriv --reuid www-data --regid www-data --clear-groups php /var/www/artisan queue:work --sleep=1 --tries=3 --timeout=60 --backoff=10 --max-time=3600 --memory=192
       else
-        echo 'tebyar: su/runuser/setpriv not found; queue worker not started' >&2
+        echo 'tebmoon: su/runuser/setpriv not found; queue worker not started' >&2
         break
       fi
       sleep 3

@@ -55,7 +55,7 @@ class User extends Authenticatable implements FilamentUser
             }
 
             if (! $user->email) {
-                $user->email = ($user->phone ?: Str::lower(Str::random(8))).'@members.tebyar.invalid';
+                $user->email = ($user->phone ?: Str::lower(Str::random(8))).'@members.tebmoon.invalid';
             }
 
             if (! $user->password) {
@@ -67,7 +67,7 @@ class User extends Authenticatable implements FilamentUser
             }
 
             if (! $user->name) {
-                $user->name = 'عضو طبیار';
+                $user->name = 'عضو طبمون';
             }
         });
     }

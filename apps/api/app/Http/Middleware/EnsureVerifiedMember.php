@@ -15,7 +15,7 @@ class EnsureVerifiedMember
 
         if (! $user || ! Membership::isActiveMember($user)) {
             return response()->json([
-                'message' => 'حساب شما هنوز به جامعه طبیار دسترسی ندارد.',
+                'message' => 'حساب شما هنوز به جامعه طبمون دسترسی ندارد.',
             ], 403);
         }
 

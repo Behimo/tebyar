@@ -37,7 +37,7 @@ export function realtime(): EchoClient | null {
     authEndpoint: `${apiBase() || ''}/api/broadcasting/auth`,
     auth: {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem('tebyar_token') || ''}`,
+        Authorization: `Bearer ${localStorage.getItem('tebmoon_token') || ''}`,
         Accept: 'application/json',
       },
     },

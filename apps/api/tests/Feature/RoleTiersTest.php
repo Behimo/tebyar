@@ -83,7 +83,7 @@ class RoleTiersTest extends TestCase
 
     public function test_restricted_user_can_only_ask_questions_with_daily_cap(): void
     {
-        config(['tebyar.restricted_daily_quotas' => ['topics' => 3, 'comments' => 30]]);
+        config(['tebmoon.restricted_daily_quotas' => ['topics' => 3, 'comments' => 30]]);
         $community = $this->community();
         $restricted = User::factory()->restricted('student')->create();
         Sanctum::actingAs($restricted);

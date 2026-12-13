@@ -13,7 +13,7 @@ type AuthValue = {
 }
 
 const AuthContext = createContext<AuthValue | null>(null)
-const meKey = 'tebyar_me'
+const meKey = 'tebmoon_me'
 
 function readMe(): Me | null {
   try {
@@ -30,13 +30,13 @@ function storeMe(next: Me | null) {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const tokenAtStart = localStorage.getItem('tebyar_token')
+  const tokenAtStart = localStorage.getItem('tebmoon_token')
   const cached = tokenAtStart ? readMe() : null
   const [user, setUser] = useState<Me | null>(cached)
   const [loading, setLoading] = useState(Boolean(tokenAtStart) && !cached)
 
   const refresh = async () => {
-    const token = localStorage.getItem('tebyar_token')
+    const token = localStorage.getItem('tebmoon_token')
     if (!token) {
       storeMe(null)
       setUser(null)
@@ -50,14 +50,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (payload.data.account_status === 'verified' && payload.data.role !== 'employer') {
         window.setTimeout(() => {
           if (payload.data.permissions?.message ?? true) {
-            void api<{ data: unknown }>('/conversations').then((p) => writeCache('tebyar-conversations', p.data)).catch(() => undefined)
+            void api<{ data: unknown }>('/conversations').then((p) => writeCache('tebmoon-conversations', p.data)).catch(() => undefined)
           }
-          void api<{ data: unknown }>('/communities').then((p) => writeCache('tebyar-communities', p.data)).catch(() => undefined)
+          void api<{ data: unknown }>('/communities').then((p) => writeCache('tebmoon-communities', p.data)).catch(() => undefined)
         }, 1200)
       }
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        localStorage.removeItem('tebyar_token')
+        localStorage.removeItem('tebmoon_token')
         storeMe(null)
         setUser(null)
       }
@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     loading,
     setSession: (token, next) => {
-      localStorage.setItem('tebyar_token', token)
+      localStorage.setItem('tebmoon_token', token)
       storeMe(next)
       setUser(next)
       setLoading(false)
@@ -91,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         /* the local session still ends */
       }
-      localStorage.removeItem('tebyar_token')
+      localStorage.removeItem('tebmoon_token')
       storeMe(null)
       setUser(null)
       disconnectRealtime()

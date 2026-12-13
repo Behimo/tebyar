@@ -109,7 +109,7 @@ export function InsightsPage() {
 
   const handleRangeChange = (next: '7' | '30' | '90') => {
     if (next !== '7' && !user?.is_pro) {
-      openUpgradeSheet({ message: 'تحلیل بازه ۳۰ و ۹۰ روزه مخصوص اشتراک طبیار پرو است.' })
+      openUpgradeSheet({ message: 'تحلیل بازه ۳۰ و ۹۰ روزه مخصوص اشتراک طبمون پرو است.' })
       return
     }
     setRange(next)
@@ -294,9 +294,9 @@ export function InsightsPage() {
                 <div className="insight-lock-overlay">
                   <Icon name="crown" filled />
                   <b>تحلیل کامل مخاطبان و آمار تک‌تک پست‌ها</b>
-                  <span className="muted" style={{ fontSize: 12.5 }}>با طبیار پرو، پست‌های برتر، تخصص مخاطبان و بازه‌های ۳۰ و ۹۰ روزه باز می‌شود.</span>
-                  <Button size="sm" variant="primary" type="button" onClick={() => openUpgradeSheet({ message: 'اینسایت کامل و ترکیب مخاطبان مخصوص طبیار پرو است.' })}>
-                    ارتقا به طبیار پرو
+                  <span className="muted" style={{ fontSize: 12.5 }}>با طبمون پرو، پست‌های برتر، تخصص مخاطبان و بازه‌های ۳۰ و ۹۰ روزه باز می‌شود.</span>
+                  <Button size="sm" variant="primary" type="button" onClick={() => openUpgradeSheet({ message: 'اینسایت کامل و ترکیب مخاطبان مخصوص طبمون پرو است.' })}>
+                    ارتقا به طبمون پرو
                   </Button>
                 </div>
               </section>
@@ -339,11 +339,11 @@ export function PostInsightsPage() {
         {needsPro && (
           <Empty
             icon="crown"
-            title="آمار پست مخصوص طبیار پرو"
+            title="آمار پست مخصوص طبمون پرو"
             text="برای مشاهده بازدید، دسترسی، نرخ تعامل و منبع بازدیدهای هر پست، اشتراک پرو را فعال کنید."
             action={
               <Button variant="primary" size="sm" type="button" onClick={() => openUpgradeSheet({ message: 'آمار اختصاصی هر پست مخصوص اشتراک پرو است.' })}>
-                ارتقا به طبیار پرو
+                ارتقا به طبمون پرو
               </Button>
             }
           />

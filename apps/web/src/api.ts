@@ -18,7 +18,7 @@ const base = import.meta.env.VITE_API_URL
   || (Capacitor.isNativePlatform() ? 'http://10.0.2.2:8000' : '')
 
 export function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem('tebyar_token')
+  const token = localStorage.getItem('tebmoon_token')
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
   if (token) headers.set('Authorization', `Bearer ${token}`)
@@ -52,7 +52,7 @@ export function api<T>(path: string, init: RequestInit = {}): Promise<T> {
               : 'خطایی رخ داد.'
         const message = details || data?.message || fallback
         if (response.status === 402) {
-          window.dispatchEvent(new CustomEvent('tebyar:upgrade', { detail: { message, quota: data?.quota } }))
+          window.dispatchEvent(new CustomEvent('tebmoon:upgrade', { detail: { message, quota: data?.quota } }))
         }
         throw new ApiError(message, response.status, data?.code, data?.quota)
       }

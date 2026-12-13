@@ -8,7 +8,7 @@ use App\Filament\Widgets\ActivityChart;
 use App\Filament\Widgets\OpenReportsTable;
 use App\Filament\Widgets\PendingVerificationsTable;
 use App\Filament\Widgets\RolesChart;
-use App\Filament\Widgets\TebyarOverview;
+use App\Filament\Widgets\TebmoonOverview;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -36,7 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('طبیار')
+            ->brandName('طبمون')
             ->brandLogo(fn () => view('filament.brand-logo'))
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('favicon.svg'))
@@ -64,7 +64,7 @@ class AdminPanelProvider extends PanelProvider
                 MembershipSettings::class,
             ])
             ->widgets([
-                TebyarOverview::class,
+                TebmoonOverview::class,
                 ActivityChart::class,
                 RolesChart::class,
                 PendingVerificationsTable::class,
@@ -87,6 +87,6 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_START, fn () => <<<'HTML'
                 <script>document.documentElement.setAttribute('dir','rtl');document.documentElement.lang='fa';</script>
             HTML)
-            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => '<link rel="stylesheet" href="'.asset('css/tebyar-admin.css').'?v='.@filemtime(public_path('css/tebyar-admin.css')).'" />');
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => '<link rel="stylesheet" href="'.asset('css/tebmoon-admin.css').'?v='.@filemtime(public_path('css/tebmoon-admin.css')).'" />');
     }
 }

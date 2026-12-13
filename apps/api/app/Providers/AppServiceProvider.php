@@ -16,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(SmsSender::class, function () {
-            return config('tebyar.sms') === 'kavenegar'
+            return config('tebmoon.sms') === 'kavenegar'
                 ? new KavenegarSmsSender
                 : new LogSmsSender;
         });

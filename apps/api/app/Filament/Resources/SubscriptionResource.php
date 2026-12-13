@@ -117,7 +117,7 @@ class SubscriptionResource extends Resource
                     ->color('success')
                     ->requiresConfirmation()
                     ->modalHeading('فعال‌سازی اشتراک پرو')
-                    ->modalDescription('آیا از فعال‌سازی اشتراک طبیار پرو برای این عضو اطمینان دارید؟')
+                    ->modalDescription('آیا از فعال‌سازی اشتراک طبمون پرو برای این عضو اطمینان دارید؟')
                     ->visible(fn (Subscription $record): bool => Access::allows(['admin']) && $record->status === 'pending')
                     ->schema([
                         Textarea::make('note')->label('یادداشت (اختیاری)'),

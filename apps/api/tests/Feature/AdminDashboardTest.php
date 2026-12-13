@@ -7,7 +7,7 @@ use App\Filament\Widgets\ActivityChart;
 use App\Filament\Widgets\OpenReportsTable;
 use App\Filament\Widgets\PendingVerificationsTable;
 use App\Filament\Widgets\RolesChart;
-use App\Filament\Widgets\TebyarOverview;
+use App\Filament\Widgets\TebmoonOverview;
 use App\Models\User;
 use App\Support\AppSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +27,7 @@ class AdminDashboardTest extends TestCase
             ->assertOk();
 
         $response->assertSee('css/filament/filament/app.css', false);
-        $response->assertSee('css/tebyar-admin.css', false);
+        $response->assertSee('css/tebmoon-admin.css', false);
         $response->assertSee('سلام '.$admin->name, false);
         $response->assertSee('ActivityChart', false);
         $response->assertSee('RolesChart', false);
@@ -35,7 +35,7 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('OpenReportsTable', false);
 
         $this->actingAs($admin);
-        Livewire::test(TebyarOverview::class)->assertSee('کل اعضا');
+        Livewire::test(TebmoonOverview::class)->assertSee('کل اعضا');
         Livewire::test(ActivityChart::class)->assertSee('روند عضویت و انتشار محتوا');
         Livewire::test(RolesChart::class)->assertSee('ترکیب نقش اعضای شبکه');
         Livewire::test(PendingVerificationsTable::class)->assertSee('صف احراز هویت‌های منتظر');

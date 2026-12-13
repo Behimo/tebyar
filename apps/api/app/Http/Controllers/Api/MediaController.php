@@ -20,7 +20,7 @@ class MediaController extends Controller
         $width = MediaStore::derivativeWidth((int) $request->query('width', 0));
         $servePath = MediaStore::optimizedPublicPath($path, $width) ?? $path;
 
-        if (config('tebyar.x_accel')) {
+        if (config('tebmoon.x_accel')) {
             return $this->accelResponse($servePath);
         }
 

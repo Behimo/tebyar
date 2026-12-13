@@ -5,7 +5,7 @@
         <circle cx="13.2" cy="16" r="2.15" fill="#FF8070" />
     </svg>
     <div style="display:flex;flex-direction:column;line-height:1.15;text-align:right;">
-        <span style="font-weight:700;font-size:1.1rem;letter-spacing:-0.01em;">طبیار</span>
+        <span style="font-weight:700;font-size:1.1rem;letter-spacing:-0.01em;">طبمون</span>
         <span style="font-size:0.7rem;opacity:0.65;font-weight:500;">پنل مدیریت</span>
     </div>
 </div>

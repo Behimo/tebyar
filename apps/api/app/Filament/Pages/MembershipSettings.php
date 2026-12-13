@@ -91,7 +91,7 @@ class MembershipSettings extends Page
                         ->required(),
                 ])
                 ->columns(2),
-            Section::make('طرح‌های طبیار پرو و راهنمای پرداخت')
+            Section::make('طرح‌های طبمون پرو و راهنمای پرداخت')
                 ->schema([
                     Repeater::make('pro_plans')
                         ->label('طرح‌های اشتراک')
@@ -130,7 +130,7 @@ class MembershipSettings extends Page
 
         AppSettings::setMany([
             'limits_enabled' => (bool) ($state['limits_enabled'] ?? true),
-            'free_quotas' => $state['free_quotas'] ?? config('tebyar.free_quotas'),
+            'free_quotas' => $state['free_quotas'] ?? config('tebmoon.free_quotas'),
             'pro_plans' => array_values($state['pro_plans'] ?? []),
             'pro_payment_note' => (string) ($state['pro_payment_note'] ?? ''),
         ]);

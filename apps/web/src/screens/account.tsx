@@ -55,9 +55,9 @@ export function Login() {
     setBusy(true)
     void api<{ debug_code?: string }>('/auth/otp', { method: 'POST', body: JSON.stringify({ phone: normalized }) })
       .then((payload) => {
-        sessionStorage.setItem('tebyar_phone', normalized)
-        if (payload.debug_code) sessionStorage.setItem('tebyar_debug_code', payload.debug_code)
-        else sessionStorage.removeItem('tebyar_debug_code')
+        sessionStorage.setItem('tebmoon_phone', normalized)
+        if (payload.debug_code) sessionStorage.setItem('tebmoon_debug_code', payload.debug_code)
+        else sessionStorage.removeItem('tebmoon_debug_code')
         navigate('/otp')
       })
       .catch((reason) => setError(errText(reason)))
@@ -124,7 +124,7 @@ export function Login() {
           className="text-btn"
           style={{ fontSize: 13 }}
           onClick={() => {
-            sessionStorage.setItem('tebyar_intent', 'employer')
+            sessionStorage.setItem('tebmoon_intent', 'employer')
             document.getElementById('login-phone')?.focus()
           }}
         >
@@ -139,8 +139,8 @@ export function Otp() {
   const navigate = useNavigate()
   const toast = useToast()
   const { setSession } = useAuth()
-  const phone = sessionStorage.getItem('tebyar_phone') || ''
-  const [debug, setDebug] = useState(sessionStorage.getItem('tebyar_debug_code'))
+  const phone = sessionStorage.getItem('tebmoon_phone') || ''
+  const [debug, setDebug] = useState(sessionStorage.getItem('tebmoon_debug_code'))
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -183,7 +183,7 @@ export function Otp() {
     void api<{ debug_code?: string }>('/auth/otp', { method: 'POST', body: JSON.stringify({ phone }) })
       .then((payload) => {
         if (payload.debug_code) {
-          sessionStorage.setItem('tebyar_debug_code', payload.debug_code)
+          sessionStorage.setItem('tebmoon_debug_code', payload.debug_code)
           setDebug(payload.debug_code)
         }
         toast.show('کد تأیید جدید ارسال شد', 'success')
@@ -248,9 +248,9 @@ export function Join() {
   const toast = useToast()
   const [step, setStep] = useState<1 | 2>(1)
   const [role, setRole] = useState<RoleValue>(
-    sessionStorage.getItem('tebyar_intent') === 'employer' ? 'employer' : 'general',
+    sessionStorage.getItem('tebmoon_intent') === 'employer' ? 'employer' : 'general',
   )
-  const [name, setName] = useState(user?.name && user.name !== 'عضو طبیار' ? user.name : '')
+  const [name, setName] = useState(user?.name && user.name !== 'عضو طبمون' ? user.name : '')
   const [studentNumber, setStudentNumber] = useState('')
   const [medicalCouncilNumber, setMedicalCouncilNumber] = useState('')
   const [city, setCity] = useState('')
@@ -386,7 +386,7 @@ export function Join() {
             >
               <div className="row between">
                 <span className="chip chip-blue"><Icon name={activeRoleMeta?.icon || 'user'} /> {activeRoleMeta?.label}</span>
-                <span className="faint">{openRole ? 'فعال‌سازی فوری' : 'بررسی توسط تیم احراز طبیار'}</span>
+                <span className="faint">{openRole ? 'فعال‌سازی فوری' : 'بررسی توسط تیم احراز طبمون'}</span>
               </div>
 
               {openRole && (
@@ -529,7 +529,7 @@ export function Pending() {
             </div>
             <h2 style={{ fontSize: 19 }}>{user?.status_label || 'در انتظار بررسی'}</h2>
             <p className="muted" style={{ fontSize: 13.5, maxWidth: '34ch', lineHeight: 1.75 }}>
-              {user?.verification?.note || 'مدارک و مشخصات شما در صف بررسی تیم احراز طبیار قرار دارد. به‌محض تأیید، دسترسی کامل فعال می‌شود.'}
+              {user?.verification?.note || 'مدارک و مشخصات شما در صف بررسی تیم احراز طبمون قرار دارد. به‌محض تأیید، دسترسی کامل فعال می‌شود.'}
             </p>
           </div>
         </LiquidGlassSurface>
@@ -553,7 +553,7 @@ export function Pending() {
             <div className={`timeline-step ${status === 'verified' ? 'is-done' : ''}`}>
               <span className="timeline-dot"><Icon name="shield" /></span>
               <div className="timeline-body">
-                <b>ورود به شبکه طبیار</b>
+                <b>ورود به شبکه طبمون</b>
                 <span>دسترسی به فید، انجمن‌ها و پیام‌رسان</span>
               </div>
             </div>
@@ -771,7 +771,7 @@ export function Settings() {
 
   if (!user) return null
   const quotaItems = user.quotas ? Object.values(user.quotas.items) : []
-  const openUpgrade = () => window.dispatchEvent(new CustomEvent('tebyar:upgrade'))
+  const openUpgrade = () => window.dispatchEvent(new CustomEvent('tebmoon:upgrade'))
 
   return (
     <>
@@ -800,7 +800,7 @@ export function Settings() {
             <div className="settings-pro-head">
               <div className="settings-pro-title">
                 <Icon name="crown" filled />
-                <span>{user.is_pro ? 'اشتراک طبیار پرو فعال است' : 'عضویت رایگان · طبیار پرو'}</span>
+                <span>{user.is_pro ? 'اشتراک طبمون پرو فعال است' : 'عضویت رایگان · طبمون پرو'}</span>
               </div>
               <Button size="sm" variant={user.is_pro ? 'ghost' : 'primary'} type="button" onClick={openUpgrade}>
                 {user.is_pro ? 'جزئیات اشتراک' : 'ارتقا به پرو'}
@@ -876,7 +876,7 @@ export function Settings() {
           </>
         )}
 
-        <h2 className="section-title section-title--tight">فعالیت شما در طبیار</h2>
+        <h2 className="section-title section-title--tight">فعالیت شما در طبمون</h2>
         <div className="card settings-card">
           <SettingsRow icon="bookmark" tone="cobalt" title="ذخیره‌شده‌ها" sub="پست‌های نشانه‌گذاری‌شده" to="/bookmarks" />
           {(user.permissions?.message ?? true) && <SettingsRow icon="direct" tone="teal" title="پیام‌ها و دایرکت" sub="گفتگوهای خصوصی و گروهی" to="/messages" />}
@@ -950,7 +950,7 @@ export function Settings() {
                 onChange={(next) => {
                   setDark(next)
                   document.documentElement.dataset.theme = next ? 'dark' : 'light'
-                  localStorage.setItem('tebyar_theme', next ? 'dark' : '')
+                  localStorage.setItem('tebmoon_theme', next ? 'dark' : '')
                 }}
               />
             )}
@@ -962,7 +962,7 @@ export function Settings() {
             sub="پاک‌سازی فید، انجمن‌ها و پیام‌های کش‌شده"
             trailing={null}
             onClick={() => {
-              const keys = Object.keys(sessionStorage).filter((key) => key.startsWith('tebyar-'))
+              const keys = Object.keys(sessionStorage).filter((key) => key.startsWith('tebmoon-'))
               keys.forEach((key) => sessionStorage.removeItem(key))
               toast.show('حافظه موقت پاک شد', 'info')
             }}
@@ -1026,7 +1026,7 @@ export function Settings() {
           <SettingsRow
             icon="chat"
             tone="cobalt"
-            title="پشتیبانی طبیار"
+            title="پشتیبانی طبمون"
             sub="ثبت و پیگیری تیکت پشتیبانی"
             onClick={() => setSupportOpen((value) => !value)}
           />
@@ -1080,10 +1080,10 @@ export function Settings() {
         <div className="card settings-card">
           <div className="kv">
             <span className="k">نسخه وب</span>
-            <span className="muted">۱.۰ · طبیار</span>
+            <span className="muted">۱.۰ · طبمون</span>
           </div>
           <p className="muted" style={{ fontSize: 12, lineHeight: 1.7, marginTop: 8 }}>
-            طبیار شبکه اجتماعی پزشکان است. محتوای بالینی نمایشی جایگزین تشخیص یا درمان نیست.
+            طبمون شبکه اجتماعی پزشکان است. محتوای بالینی نمایشی جایگزین تشخیص یا درمان نیست.
           </p>
         </div>
       </div>

@@ -6,9 +6,9 @@ import { MotionConfig } from 'motion/react'
 import { AuthProvider } from './auth'
 import { ToastProvider } from './ui'
 import App from './App'
-import './tebyar.css'
+import './tebmoon.css'
 
-const savedTheme = localStorage.getItem('tebyar_theme')
+const savedTheme = localStorage.getItem('tebmoon_theme')
 document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light'
 
 window.addEventListener('pointerdown', () => {
@@ -30,7 +30,7 @@ if (Capacitor.isNativePlatform()) {
     if (permission.receive !== 'granted') return
     await PushNotifications.register()
     await PushNotifications.addListener('registration', (token) => {
-      const auth = localStorage.getItem('tebyar_token')
+      const auth = localStorage.getItem('tebmoon_token')
       if (!auth) return
       const base = import.meta.env.VITE_API_URL || 'http://10.0.2.2:8000'
       void fetch(`${base}/api/v1/devices`, {

@@ -39,7 +39,7 @@ class ProtectedFile
         $storage = Storage::disk($disk);
         abort_unless($storage->exists($path), 404);
 
-        if (! config('tebyar.x_accel')) {
+        if (! config('tebmoon.x_accel')) {
             return $disposition === 'attachment'
                 ? $storage->download($path, $name)
                 : $storage->response($path, $name);

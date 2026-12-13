@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'app.tebyar.ir',
-  appName: 'طبیار',
+  appId: 'app.tebmoon.ir',
+  appName: 'طبمون',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

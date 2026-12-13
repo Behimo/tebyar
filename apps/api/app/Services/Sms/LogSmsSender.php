@@ -9,6 +9,6 @@ class LogSmsSender implements SmsSender
 {
     public function send(string $phone, string $message): void
     {
-        Log::info('tebyar.sms', ['phone' => $phone, 'message' => $message]);
+        Log::info('tebmoon.sms', ['phone' => $phone, 'message' => $message]);
     }
 }

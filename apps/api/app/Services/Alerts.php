@@ -35,7 +35,7 @@ class Alerts
 
     public static function push(User $user, string $title, string $body): void
     {
-        $key = config('tebyar.fcm_server_key');
+        $key = config('tebmoon.fcm_server_key');
         $tokens = DeviceToken::query()->where('user_id', $user->id)->pluck('token');
 
         if ($tokens->isEmpty()) {
@@ -43,7 +43,7 @@ class Alerts
         }
 
         if (! $key) {
-            Log::info('tebyar.push.skipped', ['user_id' => $user->id, 'title' => $title]);
+            Log::info('tebmoon.push.skipped', ['user_id' => $user->id, 'title' => $title]);
 
             return;
         }
@@ -55,7 +55,7 @@ class Alerts
             ]);
 
             if ($response->failed()) {
-                Log::warning('tebyar.push.failed', ['user_id' => $user->id, 'status' => $response->status()]);
+                Log::warning('tebmoon.push.failed', ['user_id' => $user->id, 'status' => $response->status()]);
             }
         }
     }

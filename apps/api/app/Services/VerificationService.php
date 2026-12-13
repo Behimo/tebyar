@@ -137,7 +137,7 @@ class VerificationService
                 $user->account_status = 'verified';
             }
             $user->save();
-            Alerts::send($user, 'verification', 'حساب شما تأیید شد', 'می‌توانید وارد جامعه طبیار شوید.', '/');
+            Alerts::send($user, 'verification', 'حساب شما تأیید شد', 'می‌توانید وارد جامعه طبمون شوید.', '/');
         } elseif ($decision === 'correction') {
             if (! ($request->type === 'specialty' && $user->account_status === 'verified')) {
                 $user->account_status = 'needs_correction';

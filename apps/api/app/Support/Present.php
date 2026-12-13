@@ -468,7 +468,7 @@ class Present
         }
 
         $relative = '/api/v1/media/'.ltrim($path, '/');
-        $configured = config('tebyar.asset_url');
+        $configured = config('tebmoon.asset_url');
         if ($configured) {
             return rtrim($configured, '/').$relative;
         }

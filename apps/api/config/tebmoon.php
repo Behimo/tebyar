@@ -11,7 +11,7 @@ return [
     'restricted_daily_quotas' => ['topics' => 3, 'comments' => 30],
     'story_hours' => 24,
     'fcm_server_key' => env('FCM_SERVER_KEY'),
-    'limits_enabled' => (bool) env('TEBYAR_LIMITS_ENABLED', true),
+    'limits_enabled' => (bool) env('TEBMOON_LIMITS_ENABLED', env('TEBYAR_LIMITS_ENABLED', true)),
     'free_quotas' => [
         'posts' => 5,
         'stories' => 5,
@@ -33,5 +33,5 @@ return [
             'amount' => 0,
         ],
     ],
-    'pro_payment_note' => 'درخواست ارتقای شما توسط تیم پشتیبانی طبیار بررسی و فعال می‌شود. در صورت پرداخت کارت‌به‌کارت یا هماهنگی قبلی، کد پیگیری را در کادر زیر وارد کنید. پرداخت آنلاین به‌زودی فعال خواهد شد.',
+    'pro_payment_note' => 'درخواست ارتقای شما توسط تیم پشتیبانی طبمون بررسی و فعال می‌شود. در صورت پرداخت کارت‌به‌کارت یا هماهنگی قبلی، کد پیگیری را در کادر زیر وارد کنید. پرداخت آنلاین به‌زودی فعال خواهد شد.',
 ];

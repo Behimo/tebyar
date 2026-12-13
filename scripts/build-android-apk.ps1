@@ -1,4 +1,4 @@
-﻿# ساخت APK دیباگ طبیار (Windows)
+﻿# ساخت APK دیباگ طبمون (Windows)
 param(
   [string]$ApiUrl = "http://192.168.1.104:8000"
 )
@@ -28,7 +28,7 @@ try {
   Push-Location android
   .\gradlew.bat assembleDebug --no-daemon
   $apk = "app\build\outputs\apk\debug\app-debug.apk"
-  $out = Join-Path $root "release\tebyar-debug.apk"
+  $out = Join-Path $root "release\tebmoon-debug.apk"
   New-Item -ItemType Directory -Force -Path (Join-Path $root "release") | Out-Null
   Copy-Item $apk $out -Force
   Write-Host "APK: $out"

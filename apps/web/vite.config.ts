@@ -30,7 +30,7 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.startsWith('/api/v1/media/'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'tebyar-media',
+              cacheName: 'tebmoon-media',
               cacheableResponse: { statuses: [200] },
               expiration: { maxEntries: 160, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
@@ -38,8 +38,8 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: 'طبیار',
-        short_name: 'طبیار',
+        name: 'طبمون',
+        short_name: 'طبمون',
         description: 'شبکه اجتماعی پزشکان',
         lang: 'fa',
         dir: 'rtl',

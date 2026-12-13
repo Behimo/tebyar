@@ -14,8 +14,8 @@ export const validSort = (value: string | null): FeedSort => (
 )
 
 export const homePrefs = {
-  tab: validTab(typeof localStorage !== 'undefined' ? localStorage.getItem('tebyar-feed-tab') : null),
-  sort: validSort(typeof localStorage !== 'undefined' ? localStorage.getItem('tebyar-feed-sort') : null),
+  tab: validTab(typeof localStorage !== 'undefined' ? localStorage.getItem('tebmoon-feed-tab') : null),
+  sort: validSort(typeof localStorage !== 'undefined' ? localStorage.getItem('tebmoon-feed-sort') : null),
 }
 
 export function feedKey(tab: FeedTab, sort: FeedSort): string {
@@ -35,7 +35,7 @@ export function hasMemoryFeed(key: string): boolean {
 export function readFeed(key: string): FeedEntry | null {
   if (feedMemory[key]) return feedMemory[key] ?? null
   try {
-    const raw = sessionStorage.getItem(`tebyar-feed-${key}`)
+    const raw = sessionStorage.getItem(`tebmoon-feed-${key}`)
     if (!raw) return null
     const entry = JSON.parse(raw) as Partial<FeedEntry>
     feedMemory[key] = { posts: [], scrollTop: 0, nextPage: null, fetchedAt: 0, ...entry }
@@ -50,7 +50,7 @@ export function writeFeed(key: string, patch: Partial<FeedEntry> & { posts: Post
   const entry: FeedEntry = { scrollTop: 0, nextPage: null, fetchedAt: Date.now(), ...prev, ...patch }
   feedMemory[key] = entry
   try {
-    sessionStorage.setItem(`tebyar-feed-${key}`, JSON.stringify({ ...entry, posts: entry.posts.slice(0, 60) }))
+    sessionStorage.setItem(`tebmoon-feed-${key}`, JSON.stringify({ ...entry, posts: entry.posts.slice(0, 60) }))
   } catch {
     // sessionStorage quota — memory copy is enough
   }
@@ -60,7 +60,7 @@ function flushFeeds() {
   for (const [key, entry] of Object.entries(feedMemory)) {
     if (!entry) continue
     try {
-      sessionStorage.setItem(`tebyar-feed-${key}`, JSON.stringify({ ...entry, posts: entry.posts.slice(0, 60) }))
+      sessionStorage.setItem(`tebmoon-feed-${key}`, JSON.stringify({ ...entry, posts: entry.posts.slice(0, 60) }))
     } catch {
       // ignore storage failures
     }
@@ -84,7 +84,7 @@ export function removePostFromFeeds(postId: number) {
     const names: string[] = []
     for (let index = 0; index < sessionStorage.length; index += 1) {
       const name = sessionStorage.key(index)
-      if (name?.startsWith('tebyar-feed-')) names.push(name)
+      if (name?.startsWith('tebmoon-feed-')) names.push(name)
     }
     for (const name of names) {
       const entry = JSON.parse(sessionStorage.getItem(name) ?? 'null') as FeedEntry | null
@@ -106,7 +106,7 @@ export function invalidateFeeds() {
     const stale: string[] = []
     for (let index = 0; index < sessionStorage.length; index += 1) {
       const name = sessionStorage.key(index)
-      if (name?.startsWith('tebyar-feed-')) stale.push(name)
+      if (name?.startsWith('tebmoon-feed-')) stale.push(name)
     }
     stale.forEach((name) => sessionStorage.removeItem(name))
   } catch {

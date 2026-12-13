@@ -13,11 +13,11 @@ class OtpService
     {
         $code = (string) random_int(10000, 99999);
         Cache::put($this->key($phone), Hash::make($code), now()->addMinutes(5));
-        app(SmsSender::class)->send($phone, "کد ورود طبیار: {$code}");
+        app(SmsSender::class)->send($phone, "کد ورود طبمون: {$code}");
 
         $payload = ['message' => 'اگر شماره مجاز باشد، کد تأیید ارسال می‌شود.'];
 
-        if (config('tebyar.sms') === 'log') {
+        if (config('tebmoon.sms') === 'log') {
             $payload['debug_code'] = $code;
         }
 
